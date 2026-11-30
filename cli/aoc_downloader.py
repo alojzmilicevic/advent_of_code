@@ -5,6 +5,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 import os
+import sys
 
 
 def get_session_cookie():
@@ -22,7 +23,7 @@ def get_session_cookie():
     # Try reading from config file in project root
     config_file = Path(__file__).parent.parent / '.aoc_session'
     if config_file.exists():
-        return config_file.read_text().strip()
+        return config_file.read_text(encoding='utf-8').strip()
     
     return None
 
@@ -59,7 +60,7 @@ def download_input(year, day, output_path=None):
         # Create request with session cookie
         req = urllib.request.Request(url)
         req.add_header('Cookie', f'session={session}')
-        req.add_header('User-Agent', 'advent-of-code-cli by github.com/yourusername')
+        req.add_header('User-Agent', 'advent-of-code-cli by github.com/alojzmilicevic/advent_of_code')
         
         # Download the input
         with urllib.request.urlopen(req) as response:
@@ -69,7 +70,9 @@ def download_input(year, day, output_path=None):
                 # Save to file
                 output_path = Path(output_path)
                 output_path.parent.mkdir(parents=True, exist_ok=True)
-                output_path.write_text(content)
+                # newline="\n" keeps LF endings (Windows would otherwise write CRLF)
+                with open(output_path, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(content)
                 return True
             else:
                 # Return content
@@ -96,61 +99,98 @@ def download_input(year, day, output_path=None):
 def get_browser_cookie():
     """
     Try to get the AoC session cookie from browser cookie stores.
-    Supports Chrome, Firefox, and Safari on macOS.
-    
+    Firefox works on Windows, macOS and Linux. Chrome is only tried on macOS:
+    Chrome and Edge on Windows encrypt cookie values (app-bound encryption),
+    so they can't be read from the database file.
+
     Returns:
         str: The session cookie value or None if not found
+    """
+    if sys.platform == 'darwin':
+        chrome_db = Path.home() / 'Library/Application Support/Google/Chrome/Default/Cookies'
+        value = _query_cookie_db(
+            chrome_db,
+            "SELECT value FROM cookies WHERE host_key = '.adventofcode.com' AND name = 'session'",
+        )
+        if value:
+            return value
+
+    # Firefox stores cookie values unencrypted on every platform
+    for profiles_dir in _firefox_profile_dirs():
+        if not profiles_dir.exists():
+            continue
+        # Most recently used profile first
+        cookie_files = sorted(
+            profiles_dir.glob('*/cookies.sqlite'),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        for cookie_file in cookie_files:
+            value = _query_cookie_db(
+                cookie_file,
+                "SELECT value FROM moz_cookies WHERE host = '.adventofcode.com' AND name = 'session'",
+            )
+            if value:
+                return value
+
+    # Safari uses a binary format that's more complex to parse, skip for now
+    return None
+
+
+def _firefox_profile_dirs():
+    """Folders that hold Firefox profiles on this platform."""
+    home = Path.home()
+    if sys.platform == 'win32':
+        dirs = []
+        for env in ('APPDATA', 'LOCALAPPDATA'):
+            base = os.environ.get(env)
+            if base:
+                dirs.append(Path(base) / 'Mozilla' / 'Firefox' / 'Profiles')
+        # Microsoft Store version of Firefox
+        local = os.environ.get('LOCALAPPDATA')
+        if local:
+            packages = Path(local) / 'Packages'
+            if packages.exists():
+                for pkg in packages.glob('Mozilla.Firefox_*'):
+                    dirs.append(pkg / 'LocalCache' / 'Roaming' / 'Mozilla' / 'Firefox' / 'Profiles')
+        return dirs
+    if sys.platform == 'darwin':
+        return [home / 'Library/Application Support/Firefox/Profiles']
+    return [home / '.mozilla/firefox', home / 'snap/firefox/common/.mozilla/firefox']
+
+
+def _query_cookie_db(db_path, query):
+    """
+    Run a query against a copy of a browser cookie database.
+    The browser keeps the file locked (and recent writes in the -wal file),
+    so copy both into a temp folder before opening.
     """
     import sqlite3
     import shutil
     import tempfile
-    
-    # Try Chrome
-    chrome_cookie_path = Path.home() / 'Library/Application Support/Google/Chrome/Default/Cookies'
-    if chrome_cookie_path.exists():
-        try:
-            # Chrome locks the DB, so copy it first
-            with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                shutil.copy2(chrome_cookie_path, tmp.name)
-                conn = sqlite3.connect(tmp.name)
-                cursor = conn.cursor()
-                cursor.execute(
-                    "SELECT value, encrypted_value FROM cookies WHERE host_key = '.adventofcode.com' AND name = 'session'"
-                )
-                row = cursor.fetchone()
+
+    db_path = Path(db_path)
+    if not db_path.exists():
+        return None
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_db = Path(tmp_dir) / db_path.name
+            shutil.copy2(db_path, tmp_db)
+            for suffix in ('-wal', '-shm'):
+                extra = db_path.with_name(db_path.name + suffix)
+                if extra.exists():
+                    shutil.copy2(extra, tmp_db.with_name(tmp_db.name + suffix))
+
+            conn = sqlite3.connect(tmp_db)
+            try:
+                row = conn.execute(query).fetchone()
+            finally:
                 conn.close()
-                os.unlink(tmp.name)
-                if row and row[0]:
-                    return row[0]
-        except Exception:
-            pass
-    
-    # Try Firefox
-    firefox_dir = Path.home() / 'Library/Application Support/Firefox/Profiles'
-    if firefox_dir.exists():
-        for profile in firefox_dir.iterdir():
-            cookie_file = profile / 'cookies.sqlite'
-            if cookie_file.exists():
-                try:
-                    with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                        shutil.copy2(cookie_file, tmp.name)
-                        conn = sqlite3.connect(tmp.name)
-                        cursor = conn.cursor()
-                        cursor.execute(
-                            "SELECT value FROM moz_cookies WHERE host = '.adventofcode.com' AND name = 'session'"
-                        )
-                        row = cursor.fetchone()
-                        conn.close()
-                        os.unlink(tmp.name)
-                        if row:
-                            return row[0]
-                except Exception:
-                    pass
-    
-    # Try Safari
-    safari_cookie_path = Path.home() / 'Library/Cookies/Cookies.binarycookies'
-    # Safari uses a binary format that's more complex to parse, skip for now
-    
+            if row and row[0]:
+                return row[0]
+    except Exception:
+        pass
     return None
 
 
@@ -169,7 +209,7 @@ def setup_session_cookie():
     if browser_cookie:
         print("✓ Found session cookie in browser!")
         config_file = Path(__file__).parent.parent / '.aoc_session'
-        config_file.write_text(browser_cookie)
+        config_file.write_text(browser_cookie, encoding='utf-8')
         print(f"✓ Session cookie saved to {config_file}")
         return True
     
@@ -189,7 +229,7 @@ def setup_session_cookie():
     
     # Save to config file
     config_file = Path(__file__).parent.parent / '.aoc_session'
-    config_file.write_text(session)
+    config_file.write_text(session, encoding='utf-8')
     print(f"\n✓ Session cookie saved to {config_file}")
     print("Note: This file is in .gitignore to keep your session private.")
     

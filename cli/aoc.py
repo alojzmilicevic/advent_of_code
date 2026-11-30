@@ -2,6 +2,7 @@
 """
 Advent of Code CLI Tool
 """
+import os
 import sys
 import argparse
 import subprocess
@@ -18,13 +19,27 @@ from cli.readme_generator import main as generate_readme
 from cli.constants import SOLUTION_FILENAME, OLD_PART1_FILENAME, OLD_PART2_FILENAME
 
 
+def use_utf8_output():
+    """
+    Print âœ“, emoji etc. as UTF-8. On Windows, Python before 3.15 otherwise uses
+    the legacy code page when output is piped or redirected and crashes on them.
+    Solutions run as child processes inherit this through PYTHONIOENCODING.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8:replace")
+
+
 def show_help():
     """Display help information."""
     help_text = """
 Advent of Code CLI Tool
 =======================
 
-Usage: python aoc.py [OPTION] [ARGS]
+Usage: aoc [OPTION] [ARGS]
 
 Options:
   -n, --next        Create the next day's folder structure with template files
@@ -35,23 +50,23 @@ Options:
   -h, --help        Show this help message and exit
 
 Examples:
-  python aoc.py -n                    # Create next day (e.g., day 10)
-  python aoc.py --next                # Same as above
-  python aoc.py -d                    # Download input for today's/latest day
-  python aoc.py -d 5                  # Download input for day 5 (latest year)
-  python aoc.py -d 2024 5             # Download input for year 2024, day 5
-  python aoc.py --download 5          # Same as -d 5
-  python aoc.py -run 2025             # Run ALL days for year 2025
-  python aoc.py -run 5                # Run day 5 (latest year, both parts)
-  python aoc.py -run 5 2              # Run day 5 part2 (latest year)
-  python aoc.py -run 2024 5           # Run year 2024, day 5 (both parts)
-  python aoc.py -run 2024 5 2         # Run year 2024, day 5, part2
-  python aoc.py -s                    # Setup session cookie
-  python aoc.py --setup               # Same as above
-  python aoc.py -r                    # Generate all README files
-  python aoc.py -r 2025               # Generate README for year 2025 only
-  python aoc.py --readme              # Same as above
-  python aoc.py -h                    # Show this help
+  aoc -n                    # Create next day (e.g., day 10)
+  aoc --next                # Same as above
+  aoc -d                    # Download input for today's/latest day
+  aoc -d 5                  # Download input for day 5 (latest year)
+  aoc -d 2024 5             # Download input for year 2024, day 5
+  aoc --download 5          # Same as -d 5
+  aoc -run 2025             # Run ALL days for year 2025
+  aoc -run 5                # Run day 5 (latest year, both parts)
+  aoc -run 5 2              # Run day 5 part2 (latest year)
+  aoc -run 2024 5           # Run year 2024, day 5 (both parts)
+  aoc -run 2024 5 2         # Run year 2024, day 5, part2
+  aoc -s                    # Setup session cookie
+  aoc --setup               # Same as above
+  aoc -r                    # Generate all README files
+  aoc -r 2025               # Generate README for year 2025 only
+  aoc --readme              # Same as above
+  aoc -h                    # Show this help
 
 Description:
   -n, --next
@@ -133,7 +148,7 @@ def handle_download(args):
     # Check if session cookie exists
     if not get_session_cookie():
         print("\nNo session cookie found!")
-        print("Run 'python aoc.py --setup' to configure your session cookie.")
+        print("Run 'aoc --setup' to configure your session cookie.")
         sys.exit(1)
 
     # Determine output path
@@ -144,9 +159,9 @@ def handle_download(args):
     if not day_path.exists():
         print(f"Day folder doesn't exist, creating with templates...")
         if create_day_folder(year, day, auto_download=True):
-            print(f"✓ Successfully created day {day} for year {year}")
+            print(f"âœ“ Successfully created day {day} for year {year}")
         else:
-            print("✗ Failed to create day folder")
+            print("âœ— Failed to create day folder")
             sys.exit(1)
     else:
         # Day exists, just download input if it doesn't exist or is empty
@@ -156,9 +171,9 @@ def handle_download(args):
             print("Skipping download to avoid overwriting.")
         else:
             if download_input(year, day, input_path):
-                print(f"✓ Successfully downloaded to {input_path}")
+                print(f"âœ“ Successfully downloaded to {input_path}")
             else:
-                print("✗ Failed to download input")
+                print("âœ— Failed to download input")
                 sys.exit(1)
 
 
@@ -225,6 +240,7 @@ def run_all_days_for_year(year):
         print(f"\nDay {day:>2}:")
         print("-" * 60)
 
+        sys.stdout.flush()  # keep our output ahead of the solution's when redirected
         result = subprocess.run(
             [sys.executable, script_path.name],
             cwd=script_path.parent,
@@ -321,12 +337,15 @@ def handle_run(args):
         sys.exit(1)
 
     # Run the script from its directory so relative imports work
+    sys.stdout.flush()  # keep our output ahead of the solution's when redirected
     result = subprocess.run([sys.executable, script_path.name], cwd=script_path.parent)
     sys.exit(result.returncode)
 
 
 def main():
     """Main entry point for the CLI."""
+    use_utf8_output()
+
     # If no arguments provided, show help
     if len(sys.argv) == 1:
         show_help()

@@ -46,7 +46,7 @@ class Solution:
         self._metadata = get_day_metadata(caller_dir.parent, self.day)
 
         if self.input_path.exists():
-            self.raw_input = self.input_path.read_text().strip()
+            self.raw_input = self.input_path.read_text(encoding="utf-8").strip()
             self.data = self.parse_input(self.raw_input)
         else:
             self.raw_input = ""

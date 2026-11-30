@@ -12,7 +12,43 @@ Feel free to browse through my code and leave any feedback or suggestions. ⤵
 
 To get started, you can clone the repository to your local machine and explore the code.
 
+```bash
 git clone https://github.com/alojzmilicevic/advent_of_code
+cd advent_of_code
+```
+
+### Setup
+
+Works on Windows, macOS and Linux. Install the project into a virtual environment to get the `aoc` command:
+
+**Windows (PowerShell)**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e .
+```
+
+**macOS / Linux**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+With [uv](https://docs.astral.sh/uv/), `uv venv` and `uv pip install -e .` do the same on every platform.
+
+Then save your session cookie once with `aoc --setup` (see [AOC_DOWNLOAD_GUIDE.md](AOC_DOWNLOAD_GUIDE.md)).
+
+### Daily use
+
+```bash
+aoc -d 2026 1   # start a new year: creates years/2026/1 and downloads the input
+aoc -n          # create the next day in the newest year
+aoc -run 5      # run day 5 of the newest year
+aoc -r 2026     # regenerate the README table for a year
+```
+
+Run `aoc -h` for all options.
 
 ## Contributing
 

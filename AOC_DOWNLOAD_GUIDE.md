@@ -9,10 +9,16 @@ The CLI now supports automatically downloading input files from adventofcode.com
 ### 1. Setup Your Session Cookie (One-time)
 
 ```bash
-python aoc.py --setup
+aoc --setup
 ```
 
-This will prompt you to paste your session cookie, which will be saved to `.aoc_session` (this file is in `.gitignore` to keep it private).
+This first tries to read the cookie from your browser, and otherwise prompts you to paste it. It is saved to `.aoc_session` (this file is in `.gitignore` to keep it private).
+
+Automatic lookup works for:
+- **Firefox** on Windows, macOS and Linux (log in to adventofcode.com in Firefox first)
+- **Chrome** on macOS only
+
+Chrome and Edge on Windows encrypt their cookies so other programs can't read them. With those browsers, paste the cookie by hand (see step 2).
 
 ### 2. Get Your Session Cookie
 
@@ -30,13 +36,13 @@ Once your session cookie is configured, you can download inputs:
 
 ```bash
 # Download input for the latest day (auto-detects based on your folders)
-python aoc.py -d
+aoc -d
 
 # Download input for day 5 (latest year)
-python aoc.py -d 5
+aoc -d 5
 
 # Download input for year 2024, day 5
-python aoc.py -d 2024 5
+aoc -d 2024 5
 ```
 
 ## Alternative: Environment Variable
@@ -60,23 +66,23 @@ export AOC_SESSION=your_session_cookie_here
 
 ## Automatic Download When Creating New Day
 
-When you create a new day with `python aoc.py --next`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `input.txt` file instead.
+When you create a new day with `aoc --next`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `input.txt` file instead.
 
 ## File Locations
 
 - **Session cookie file:** `.aoc_session` (in project root)
-- **Downloaded inputs:** `year{YEAR}/{DAY}/input.txt`
+- **Downloaded inputs:** `years/{YEAR}/{DAY}/input.txt`
 
 ## Troubleshooting
 
 ### "No session cookie found"
-Run `python aoc.py --setup` to configure your session cookie.
+Run `aoc --setup` to configure your session cookie.
 
 ### "Day X not found for year Y"
 The puzzle might not be released yet. Puzzles are released at midnight EST (UTC-5).
 
 ### "Invalid session cookie"
-Your session cookie may have expired. Log in to Advent of Code again and update your cookie with `python aoc.py --setup`.
+Your session cookie may have expired. Log in to Advent of Code again and update your cookie with `aoc --setup`.
 
 ## Security Note
 

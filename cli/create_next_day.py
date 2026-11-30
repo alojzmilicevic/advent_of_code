@@ -127,7 +127,8 @@ def create_day_folder(year, day, auto_download=True):
 
     # Create solution file
     solution_file = day_path / SOLUTION_FILENAME
-    solution_file.write_text(SOLUTION_TEMPLATE)
+    with open(solution_file, "w", encoding="utf-8", newline="\n") as f:
+        f.write(SOLUTION_TEMPLATE)
     print(f"  Created {SOLUTION_FILENAME}")
 
     # Download or create input file

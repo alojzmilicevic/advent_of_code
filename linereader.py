@@ -10,7 +10,7 @@ def read_file(file_name):
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
     
-    with open(file_name, "r") as f:
+    with open(file_name, "r", encoding="utf-8") as f:
         return [line.replace('\n', '') for line in f]
 
 
@@ -21,7 +21,7 @@ def read_lines(file_name, token):
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
     
-    with open(file_name, 'r') as f:
+    with open(file_name, 'r', encoding='utf-8') as f:
         return [line.replace('\n', '').split(token) for line in f]
 
 
@@ -32,7 +32,7 @@ def read_line(file_name, token):
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
     
-    with open(file_name, 'r') as f:
+    with open(file_name, 'r', encoding='utf-8') as f:
         line = f.readline()
 
         if token is None:

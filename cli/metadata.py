@@ -137,7 +137,7 @@ def fetch_puzzle_title(year, day, session=None):
     
     try:
         req = urllib.request.Request(url)
-        req.add_header('User-Agent', 'advent-of-code-cli by github.com/alojzmilicevic')
+        req.add_header('User-Agent', 'advent-of-code-cli by github.com/alojzmilicevic/advent_of_code')
         
         if session:
             req.add_header('Cookie', f'session={session}')
