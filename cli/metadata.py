@@ -103,7 +103,7 @@ def save_metadata(year, metadata):
     """Save metadata for a year to JSON file."""
     path = get_metadata_path(year)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(metadata, f, indent=2, ensure_ascii=False)
 
 
