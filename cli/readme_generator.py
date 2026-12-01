@@ -58,7 +58,7 @@ def main(target_year=None):
             continue
 
         readme_path = years_dir / str(year) / "README.md"
-        f = open(readme_path, "w", encoding="utf-8")
+        f = open(readme_path, "w", encoding="utf-8", newline="\n")
 
         # File header
         f.write(f"# 🎄 🎅 Advent of code {year} 🎅 🎄\n")
