@@ -1,6 +1,7 @@
 """Base solution class for Advent of Code problems."""
 
 from __future__ import annotations
+from functools import cached_property
 from pathlib import Path
 import inspect
 import json
@@ -37,6 +38,7 @@ class Solution:
                 input_file = caller_dir / input_file
 
         self.input_path = Path(input_file)
+        self.dir = caller_dir
 
         # Extract year and day from path (years/{year}/{day}/...)
         self.day = caller_dir.name
@@ -51,6 +53,28 @@ class Solution:
         else:
             self.raw_input = ""
             self.data = []
+
+    def read(self, filename: str) -> str:
+        """Raw, stripped text of a file in this day's folder ("" if missing)."""
+        path = self.dir / filename
+        if not path.exists():
+            return ""
+        return path.read_text(encoding="utf-8").strip()
+
+    def load(self, filename: str):
+        """A file in this day's folder, parsed with parse_input.
+        Example: self.load("test.input.b.txt")
+        """
+        return self.parse_input(self.read(filename))
+
+    # Test input (test.input.txt), loaded the first time you use it
+    @cached_property
+    def test_raw_input(self) -> str:
+        return self.read("test.input.txt")
+
+    @cached_property
+    def test_data(self):
+        return self.parse_input(self.test_raw_input)
 
     @property
     def title(self) -> str:
