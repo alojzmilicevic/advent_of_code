@@ -2,47 +2,33 @@ from common.solution import Solution
 
 
 class Day(Solution):
-    d = {
-        "r": 0,
-        "o": 1,
-        "y": 2,
-        "g": 3,
-        "b": 4,
-        "v": 5,
-    }
-
     colors = "roygbv"
-    
+    n = len(colors)
+    start = 0  # robot starts on colors[0] (red)
+
+    def parse_input(self, raw):
+        # Turn the program into color positions once: "obbvb" -> [1, 4, 4, 5, 4]
+        return [self.colors.index(c) for c in raw]
 
     def get_dx(self, a, b):
-        n = len(self.colors)
-        a = self.d[a]
-        b = self.d[b]
+        return (b - a - 1) % self.n + 1
 
-        dx = (b - a - 1) % n + 1
-
-        return dx
-
-    def get_total_dist(self, data):
-        cur = "r"
+    def get_total_dist(self, program):
+        cur = self.start
         steps = 0
 
-        for i in data:
-            steps += self.get_dx(cur, i)
-            cur = i
-        
-        return steps
-    
-    def part1(self):
-        
-        total_steps = self.get_total_dist(self.data[0])
+        for color in program:
+            steps += self.get_dx(cur, color)
+            cur = color
 
-        return total_steps
+        return steps
+
+    def part1(self):
+        return self.get_total_dist(self.data)
 
     def part2(self):
-        data = sorted(self.data[0], key=lambda dist: self.get_dx("r", dist), reverse=True)
-        return self.get_total_dist(data)
-
+        program = sorted(self.data, key=lambda color: self.get_dx(self.start, color), reverse=True)
+        return self.get_total_dist(program)
 
 
 Day().solve()
