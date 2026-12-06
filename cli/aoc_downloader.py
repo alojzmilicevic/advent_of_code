@@ -107,11 +107,7 @@ def get_browser_cookie():
         str: The session cookie value or None if not found
     """
     if sys.platform == 'darwin':
-        chrome_db = Path.home() / 'Library/Application Support/Google/Chrome/Default/Cookies'
-        value = _query_cookie_db(
-            chrome_db,
-            "SELECT value FROM cookies WHERE host_key = '.adventofcode.com' AND name = 'session'",
-        )
+        value = _get_mac_chromium_cookie()
         if value:
             return value
 
@@ -135,6 +131,71 @@ def get_browser_cookie():
 
     # Safari uses a binary format that's more complex to parse, skip for now
     return None
+
+
+# Chromium browsers on macOS: (data folder, Keychain item holding the cookie key)
+_MAC_CHROMIUM_BROWSERS = [
+    ('Google/Chrome', 'Chrome Safe Storage'),
+    ('Arc/User Data', 'Arc Safe Storage'),
+    ('BraveSoftware/Brave-Browser', 'Brave Safe Storage'),
+    ('Microsoft Edge', 'Microsoft Edge Safe Storage'),
+]
+
+
+def _get_mac_chromium_cookie():
+    """
+    Read and decrypt the AoC session cookie from Chrome-based browsers on macOS.
+    Every profile is checked (not just Default), most recently used first.
+    """
+    support = Path.home() / 'Library/Application Support'
+    for folder, keychain_name in _MAC_CHROMIUM_BROWSERS:
+        cookie_files = sorted(
+            (support / folder).glob('*/Cookies'),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        for cookie_file in cookie_files:
+            encrypted = _query_cookie_db(
+                cookie_file,
+                "SELECT encrypted_value FROM cookies WHERE host_key = '.adventofcode.com' AND name = 'session'",
+            )
+            if not encrypted:
+                continue
+            db_version = _query_cookie_db(cookie_file, "SELECT value FROM meta WHERE key = 'version'")
+            value = _decrypt_mac_chromium_value(encrypted, keychain_name, int(db_version or 0))
+            if value:
+                return value
+    return None
+
+
+def _decrypt_mac_chromium_value(encrypted, keychain_name, db_version):
+    """
+    Decrypt a 'v10' Chromium cookie value on macOS.
+    The key is derived from a password in the login Keychain (macOS may ask you to allow access),
+    then the value is AES-128-CBC encrypted. Uses the built-in `security` and `openssl` tools,
+    so no extra Python packages are needed.
+    """
+    import hashlib
+    import subprocess
+
+    if not encrypted.startswith(b'v10'):
+        return None
+    try:
+        password = subprocess.run(
+            ['security', 'find-generic-password', '-w', '-s', keychain_name],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        key = hashlib.pbkdf2_hmac('sha1', password.encode(), b'saltysalt', 1003, 16)
+        plain = subprocess.run(
+            ['openssl', 'enc', '-d', '-aes-128-cbc', '-K', key.hex(), '-iv', '20' * 16],
+            input=encrypted[3:], capture_output=True, check=True,
+        ).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    # Since cookie DB version 24, the value starts with a SHA-256 hash of the cookie's domain
+    if db_version >= 24:
+        plain = plain[32:]
+    return plain.decode('utf-8', errors='ignore').strip() or None
 
 
 def _firefox_profile_dirs():

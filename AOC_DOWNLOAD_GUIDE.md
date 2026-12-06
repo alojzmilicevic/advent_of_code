@@ -16,7 +16,7 @@ This first tries to read the cookie from your browser, and otherwise prompts you
 
 Automatic lookup works for:
 - **Firefox** on Windows, macOS and Linux (log in to adventofcode.com in Firefox first)
-- **Chrome** on macOS only
+- **Chrome, Arc, Brave and Edge** on macOS only (any profile; macOS asks once to let `security` read the browser's "Safe Storage" Keychain item, choose *Always Allow*)
 
 Chrome and Edge on Windows encrypt their cookies so other programs can't read them. With those browsers, paste the cookie by hand (see step 2).
 
