@@ -1,35 +1,42 @@
 from common.solution import Solution
-
+from lib.point2d import Point2D
 
 class Day(Solution):
     def has_square(self, row, col):
-            return self.data[row][col] == "#"
-    
+        return self.data[row][col] == "#"
+
     def is_square(self, row, col, i):
-        offset_vector = [(row, col+1+i), (row + 1 + i, col), (row + 1 + i, col + 1 + i)]
-
-        for x in range(0, len(offset_vector)):
-            if not self.has_square(*offset_vector[x]):
-                return False
-
-        return True
+        size = i + 1
+        return (
+            self.has_square(row, col + size)
+            and self.has_square(row + size, col)
+            and self.has_square(row + size, col + size)
+        )
 
     def part1(self):
         n = len(self.data)
         total = 0
-        for row in range(0, n):
-            for col in range(0, n):
-                if self.has_square(row, col):
-                    for i in range(0, n-max(row,col) - 1):
-                        if self.is_square(row, col, i):
-                            total += 1
-                        
 
-            
+        for row in range(n):
+            for col in range(n):
+                if not self.has_square(row, col):
+                    continue
+
+                for i in range(n - max(row, col) - 1):
+                    if self.is_square(row, col, i):
+                        total += 1
+
         return total
-    
+
     def part2(self):
-        return None
+        p1 = Point2D(4, 0)
+        p3 = Point2D(6, 4)
+
+        step = p3 - p1
+        print(step)
+
+        step.cw_rotate()
+        print(step)
 
 
 Day().solve()
