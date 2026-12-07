@@ -30,7 +30,7 @@ class Point2D:
         return abs(self.x - other.x) + abs(self.y - other.y)
 
     def cw_rotate(self):
-        self.x, self.y = -self.y, self.x
+        return Point2D(-self.y, self.x)
 
     def ccw_rotate(self):
-        self.x, self.y = self.y, -self.x
+        return Point2D(self.y, -self.x)
