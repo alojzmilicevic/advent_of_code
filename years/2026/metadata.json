@@ -10,5 +10,21 @@
   "3": {
     "name": "Foggy Forest",
     "emoji": "🌲"
+  },
+  "4": {
+    "name": "Perilous Pier",
+    "emoji": "⚓"
+  },
+  "5": {
+    "name": "Rhythmic Factory",
+    "emoji": "🏭"
+  },
+  "6": {
+    "name": "Obscured Airfield",
+    "emoji": "✈️"
+  },
+  "7": {
+    "name": "Lava Flows",
+    "emoji": "🌋"
   }
 }

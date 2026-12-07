@@ -9,19 +9,25 @@ def sweep(word, kernel):
     for i in range(0, len(word), k):
         chunk = word[i:i + k]
         if not kernel.startswith(chunk):
-            print(f"chunk {chunk!r} is not kernel {kernel!r}")
-            return False
+            return float("inf")
     
     return k
 
 class Day(Solution):
     def part1(self):
+        total = 0
         data = self.test_data
-        test_word = "rgbrgbrgbr"
-        subs = get_substrings(test_word)
-        res = sweep(test_word, subs[2])
-        print(res)
-        return None
+        for word in data:
+            kernels = get_substrings(word)
+            best = float("inf")
+            for kernel in kernels:
+                res = sweep(word, kernel)
+                if res < best:
+                    best = res
+            total += best
+            print(word, best)
+        
+        return total
     
     def part2(self):
         return None
