@@ -9,6 +9,8 @@ def extract_brackets(text):
     match = re.search(r'\[(.*?)\]', text)
     return match.group(1) if match else None
 
+def extract_all_brackets(text):
+    return re.findall(r"\[(.*?)\]", text)
 
 def extract_parens(text):
     """Extract all (...) parentheses groups."""

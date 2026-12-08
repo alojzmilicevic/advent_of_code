@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "advent-of-code"
 version = "0.1.0"
 description = "Advent of Code solutions"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 authors = [
     {name = "Alojz Milicevic"}
 ]
