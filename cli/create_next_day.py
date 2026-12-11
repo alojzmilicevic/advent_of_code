@@ -10,6 +10,9 @@ from common.solution import Solution
 
 
 class Day(Solution):
+    # Example answers, checked before the real input (aoc -t to run only these)
+    # tests = {1: None, 2: None}
+
     def part1(self):
         # self.data is list of lines, self.raw_input is the raw string
         # self.test_data / self.test_raw_input are the same for test.input.txt

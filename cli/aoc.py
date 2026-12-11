@@ -17,6 +17,7 @@ from cli.aoc_downloader import download_input, setup_session_cookie, get_session
 from cli.create_next_day import find_latest_year, find_next_day, create_day_folder
 from cli.readme_generator import main as generate_readme
 from cli.constants import SOLUTION_FILENAME, OLD_PART1_FILENAME, OLD_PART2_FILENAME
+from common.solution import EXIT_NO_TESTS
 
 
 def use_utf8_output():
@@ -45,6 +46,7 @@ Options:
   -n, --next        Create the next day's folder structure with template files
   -d, --download    Download input for a specific day (or today's day)
   -run              Run solution(s) for a specific year/day/part
+  -t, --test        Check solution(s) against the example answers in `tests`
   -s, --setup       Setup your Advent of Code session cookie
   -r, --readme      Generate README files for all years based on metadata
   -h, --help        Show this help message and exit
@@ -61,6 +63,10 @@ Examples:
   aoc -run 5 2              # Run day 5 part2 (latest year)
   aoc -run 2024 5           # Run year 2024, day 5 (both parts)
   aoc -run 2024 5 2         # Run year 2024, day 5, part2
+  aoc -t                    # Test the latest day
+  aoc -t 5                  # Test day 5 (latest year)
+  aoc -t 2025               # Test ALL days of 2025 that have tests
+  aoc -t 2024 5             # Test year 2024, day 5
   aoc -s                    # Setup session cookie
   aoc --setup               # Same as above
   aoc -r                    # Generate all README files
@@ -97,6 +103,15 @@ Description:
       If two arguments (day, part): runs that part for latest year
       If three arguments: runs specified year, day, and part
       Part defaults to running both parts if not specified.
+      Parts with `tests` are checked on their examples first, and a part
+      whose example fails is not run on the real input.
+
+  -t, --test [year|day] [day]
+      Run only the examples listed in the Day class's `tests`, e.g.
+          tests = {1: 42, 2: [1337, ("test.b.input.txt", 99)]}
+      Exits with 1 if any example fails.
+      No arguments: the latest day. One argument > 25: every day of that
+      year (days without tests are skipped). Otherwise like -run.
 
   -h, --help
       Displays this help message with all available commands.
@@ -257,6 +272,87 @@ def run_all_days_for_year(year):
     print(f"{'='*60}\n")
 
 
+def find_script(year, day):
+    """The solution file for a day, or None."""
+    day_path = project_root / "years" / str(year) / str(day)
+    for name in (SOLUTION_FILENAME, OLD_PART1_FILENAME):
+        if (day_path / name).exists():
+            return day_path / name
+    return None
+
+
+def run_tests_for_day(script_path):
+    """Run a solution with AOC_TEST_ONLY set. Returns its exit code."""
+    sys.stdout.flush()  # keep our output ahead of the solution's when redirected
+    env = {**os.environ, "AOC_TEST_ONLY": "1"}
+    return subprocess.run(
+        [sys.executable, script_path.name], cwd=script_path.parent, env=env
+    ).returncode
+
+
+def test_all_days_for_year(year):
+    """Check the examples of every day in a year that has tests."""
+    year_path = project_root / "years" / str(year)
+    if not year_path.exists():
+        print(f"Error: Year {year} directory not found")
+        sys.exit(1)
+
+    days = sorted(int(d.name) for d in year_path.iterdir() if d.is_dir() and d.name.isdigit())
+    passed, failed, untested = [], [], []
+    for day in days:
+        script_path = find_script(year, day)
+        if script_path is None:
+            continue
+        code = run_tests_for_day(script_path)
+        if code == 0:
+            passed.append(day)
+        elif code == EXIT_NO_TESTS:
+            untested.append(day)
+        else:
+            failed.append(day)
+
+    print(f"{'='*60}")
+    print(f"Tests for {year}: {len(passed)} passed, {len(failed)} failed")
+    if failed:
+        print(f"  Failed:   days {', '.join(map(str, failed))}")
+    if untested:
+        print(f"  No tests: days {', '.join(map(str, untested))}")
+    print(f"{'='*60}\n")
+    sys.exit(1 if failed else 0)
+
+
+def handle_test(args):
+    """Handle the test command."""
+    flag = "-t" if "-t" in args else "--test"
+    extra_args = args[args.index(flag) + 1 :]
+
+    try:
+        numbers = [int(a) for a in extra_args[:2]]
+    except ValueError:
+        print("Error: Invalid arguments")
+        print("Usage: aoc -t [year] [day]")
+        sys.exit(1)
+
+    year = find_latest_year()
+    if not numbers:
+        day = find_next_day(year) - 1
+    elif len(numbers) == 1 and numbers[0] > 25:
+        test_all_days_for_year(numbers[0])
+    elif len(numbers) == 1:
+        day = numbers[0]
+    else:
+        year, day = numbers
+
+    script_path = find_script(year, day)
+    if script_path is None:
+        print(f"Error: No solution found for year {year}, day {day}")
+        sys.exit(1)
+
+    code = run_tests_for_day(script_path)
+    # "No tests" is not an error when asking for a single day
+    sys.exit(0 if code == EXIT_NO_TESTS else code)
+
+
 def handle_run(args):
     """Handle the run command."""
     try:
@@ -362,6 +458,8 @@ def main():
         setup_session_cookie()
     elif "-d" in sys.argv or "--download" in sys.argv:
         handle_download(sys.argv)
+    elif "-t" in sys.argv or "--test" in sys.argv:
+        handle_test(sys.argv)
     elif "-run" in sys.argv:
         handle_run(sys.argv)
     else:
