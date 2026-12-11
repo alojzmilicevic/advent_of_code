@@ -1,3 +1,4 @@
+# tags: bfs, orientations
 from collections import deque
 
 from common.solution import Solution

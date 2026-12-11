@@ -1,3 +1,4 @@
+# tags: union-find, z3, linear equations
 import z3
 
 from common.solution import Solution

@@ -5,7 +5,8 @@ from cli.constants import SOLUTION_FILENAME, INPUT_FILENAME, TEST_INPUT_FILENAME
 
 
 # Template for new solution files
-SOLUTION_TEMPLATE = """from common.solution import Solution
+SOLUTION_TEMPLATE = """# tags:
+from common.solution import Solution
 
 
 class Day(Solution):
