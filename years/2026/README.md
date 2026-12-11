@@ -1,7 +1,7 @@
 # 🎄 🎅 Advent of code 2026 🎅 🎄
 My Advent of Code (Season 2026) solutions written in Python 😀
 
-**8 days · 14 ⭐**
+**8 days · 16 ⭐**
 
 |#|Problem ☃|Stars|Solution ❄|Tags|
 |---|-------------|:---:|:-------------:|---|
@@ -12,4 +12,4 @@ My Advent of Code (Season 2026) solutions written in Python 😀
 |5|[Rhythmic Factory](https://adventofcode.com/2026/day/5) 🏭|⭐⭐|[Part 1 & 2](5/solution.py)||
 |6|[Obscured Airfield](https://adventofcode.com/2026/day/6) ✈️|⭐⭐|[Part 1 & 2](6/solution.py)|bfs, orientations|
 |7|[Lava Flows](https://adventofcode.com/2026/day/7) 🌋|⭐⭐|[Part 1 & 2](7/solution.py)|union-find, z3, linear equations|
-|8|[Word Pass](https://adventofcode.com/2026/day/8) ✒️||[Part 1 & 2](8/solution.py)|from common.solution import Solution|
+|8|[Word Pass](https://adventofcode.com/2026/day/8) ✒️|⭐⭐|[Part 1 & 2](8/solution.py)|from common.solution import Solution|
