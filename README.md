@@ -5,7 +5,7 @@ My Python solutions to [Advent of Code](https://adventofcode.com/).
 <!-- years:start -->
 | Year | Days solved | Solutions |
 |------|:-----------:|-----------|
-| 2026 | 7 | [years/2026](years/2026/README.md) |
+| 2026 | 8 | [years/2026](years/2026/README.md) |
 | 2025 | 12 | [years/2025](years/2025/README.md) |
 | 2022 | 3 | [years/2022](years/2022/README.md) |
 | 2021 | 15 | [years/2021](years/2021/README.md) |
