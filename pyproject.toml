@@ -16,14 +16,19 @@ dependencies = [
     "z3-solver>=4.12",
 ]
 
+[project.optional-dependencies]
+dev = ["pytest>=8"]  # pip install -e ".[dev]", then: pytest
+
 [project.scripts]
 aoc = "cli.aoc:main"
 
 [tool.setuptools]
-py-modules = ["linereader"]
 packages = ["cli", "common", "lib"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]
-# Day classes set `tests = {...}` as class-level config (typed ClassVar in Solution)
-"years/**/*.py" = ["RUF012"]
+# Day classes set `tests = {...}` as class-level config (typed ClassVar in Solution),
+# and year folders are named 2026 etc., which are not valid module names
+"years/**/*.py" = ["RUF012", "N999"]

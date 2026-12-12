@@ -1,9 +1,0 @@
-Metadata-Version: 2.4
-Name: advent-of-code
-Version: 0.1.0
-Summary: Advent of Code solutions
-Author: Alojz Milicevic
-Requires-Python: >=3.10
-Requires-Dist: scipy>=1.10.0
-Requires-Dist: numpy>=1.25.0
-Requires-Dist: z3-solver>=4.12

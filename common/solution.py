@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import inspect
-import json
 import os
 import sys
 import time
@@ -12,28 +11,22 @@ from functools import cached_property
 from pathlib import Path
 from typing import ClassVar
 
-INPUT = "input.txt"
-TEST_INPUT = "test.input.txt"
-# Input files live in this subfolder of the day (the day folder itself
-# is still searched, for files not moved there)
-INPUTS_DIR = "inputs"
+from common import metadata
+from common.layout import (
+    INPUT_FILENAME,
+    INPUTS_DIR,
+    METADATA_FILENAME,
+    TEST_INPUT_FILENAME,
+)
+
 PART_METHODS = {1: "part1", 2: "part2", "run": "run"}
-# Exit codes when only running tests (aoc -t): pytest uses 5 for "no tests"
+
+# How the aoc command talks to a solution it starts (see cli/runner.py)
+ENV_TEST_ONLY = "AOC_TEST_ONLY"  # set: only check the examples
+ENV_PART = "AOC_PART"  # "1" or "2": only that part
+# Exit codes when only running tests: pytest uses 5 for "no tests"
 EXIT_TESTS_FAILED = 1
 EXIT_NO_TESTS = 5
-
-
-def get_day_metadata(year_dir: Path, day: str) -> dict | None:
-    """Load metadata for a specific day from metadata.json."""
-    metadata_path = year_dir / "metadata.json"
-    if metadata_path.exists():
-        try:
-            with open(metadata_path, "r", encoding="utf-8") as f:
-                metadata = json.load(f)
-                return metadata.get(day)
-        except (json.JSONDecodeError, KeyError):
-            pass
-    return None
 
 
 class Solution:
@@ -59,7 +52,7 @@ class Solution:
         self.is_test = test or is_test
 
         if input_file is None:
-            input_file = TEST_INPUT if test else INPUT
+            input_file = TEST_INPUT_FILENAME if test else INPUT_FILENAME
         self.input_path = self.path(input_file)
 
         # Extract year and day from path (years/{year}/{day}/...)
@@ -67,7 +60,9 @@ class Solution:
         self.year = caller_dir.parent.name
 
         # Load metadata (name, emoji)
-        self._metadata = get_day_metadata(caller_dir.parent, self.day)
+        self._metadata = metadata.load_file(caller_dir.parent / METADATA_FILENAME).get(
+            self.day
+        )
 
         if self.input_path.exists():
             self.raw_input = self.input_path.read_text(encoding="utf-8").strip()
@@ -103,7 +98,7 @@ class Solution:
     # Test input (test.input.txt), loaded the first time you use it
     @cached_property
     def test_raw_input(self) -> str:
-        return self.read(TEST_INPUT)
+        return self.read(TEST_INPUT_FILENAME)
 
     @cached_property
     def test_data(self):
@@ -164,7 +159,7 @@ class Solution:
                 if isinstance(item, tuple):
                     filename, expected = item
                 else:
-                    filename, expected = TEST_INPUT, item
+                    filename, expected = TEST_INPUT_FILENAME, item
                 cases.append((part, filename, expected))
         return cases
 
@@ -179,7 +174,7 @@ class Solution:
             if part != "run" and part not in parts:
                 continue
             label = "run" if part == "run" else f"part {part}"
-            if filename != TEST_INPUT:
+            if filename != TEST_INPUT_FILENAME:
                 label += f" ({filename})"
 
             if not self.path(filename).exists():
@@ -207,19 +202,19 @@ class Solution:
     def solve(self):
         arrow = self._print_header()
 
-        # aoc -t: only check the examples, and tell the caller how it went
-        if os.environ.get("AOC_TEST_ONLY"):
+        # aoc run/test <day> <part>: only that part (run() solutions ignore it)
+        only = os.environ.get(ENV_PART)
+        parts = (int(only),) if only in ("1", "2") else (1, 2)
+
+        # aoc test: only check the examples, and tell the caller how it went
+        if os.environ.get(ENV_TEST_ONLY):
             if not self.tests:
                 print("   No tests: add tests = {1: ...} to the Day class")
                 print()
                 sys.exit(EXIT_NO_TESTS)
-            failed = self.run_tests(arrow, verbose=True)
+            failed = self.run_tests(arrow, verbose=True, parts=parts)
             print()
             sys.exit(EXIT_TESTS_FAILED if failed else 0)
-
-        # aoc -run <day> <part>: only that part (run() solutions ignore it)
-        only = os.environ.get("AOC_PART")
-        parts = (int(only),) if only in ("1", "2") else (1, 2)
 
         # A part whose example fails is not run on the real input
         failed = self.run_tests(arrow, parts=parts) if self.tests else set()
@@ -229,8 +224,7 @@ class Solution:
             if "run" in failed:
                 print(f"   {arrow} skipped (test failed)")
             else:
-                answer, took = _timed(self.run)
-                print(f"   {arrow} {answer}  ({took})")
+                print(_answer_line(arrow, *_timed(self.run)))
             print()
             return
 
@@ -241,14 +235,23 @@ class Solution:
                 continue
             answer, took = _timed(getattr(self, PART_METHODS[part]))
             if answer is not None:
-                print(f"   Part {part} {arrow} {answer}  ({took})")
+                print(_answer_line(f"Part {part} {arrow}", answer, took))
 
         print()
 
 
+def _answer_line(label: str, answer, took: str) -> str:
+    """'   Part 1 → 42  (3 ms)'. A multi-line answer (ASCII art) goes below
+    the label, with the time on the label line."""
+    text = str(answer)
+    if "\n" in text:
+        return f"   {label} ({took})\n{text}"
+    return f"   {label} {text}  ({took})"
+
+
 def _timed(func) -> tuple:
-    """Call func and return (result, how long it took as text). The first
-    part also pays for reading and parsing the input."""
+    """Call func and return (result, how long it took as text). Reading and
+    parsing the input happens before, in __init__, and is not counted."""
     start = time.perf_counter()
     result = func()
     seconds = time.perf_counter() - start

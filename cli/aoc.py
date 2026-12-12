@@ -1,28 +1,54 @@
 #!/usr/bin/env python3
-"""
-Advent of Code CLI Tool
-"""
+"""The aoc command: create, download, run and test Advent of Code days."""
 
+from __future__ import annotations
+
+import argparse
 import os
-import subprocess
 import sys
 from pathlib import Path
 
-# Add project root to path so we can import modules
-project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(project_root))
+# Let `python cli/aoc.py` work without installing the package
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from cli.aoc_downloader import download_input, get_session_cookie, setup_session_cookie
-from cli.constants import (
-    INPUT_FILENAME,
-    INPUTS_DIR,
-    OLD_PART1_FILENAME,
-    SOLUTION_FILENAME,
-)
-from cli.create_next_day import create_day_folder, find_latest_year, find_next_day
-from cli.create_next_day import main as create_next_day
-from cli.readme_generator import main as generate_readme
+from cli import aoc_client, browser_cookie, runner, scaffold
+from cli.readme_generator import generate as generate_readme
+from cli.targets import Target, TargetError, resolve
+from common.layout import repo
 from common.solution import EXIT_NO_TESTS
+
+EXAMPLES = """
+year/day/part: any number above 25 is a year; without one, the newest year.
+  aoc new                   create the next day in the newest year (+ input)
+  aoc run                   run the newest day
+  aoc run 5                 run day 5 (both parts)
+  aoc run 5 2               run day 5, part 2
+  aoc run 2024 5 2          run 2024 day 5, part 2
+  aoc run 2025              run every day of 2025
+  aoc test 5                check day 5 against the answers in its `tests`
+  aoc test 2025             check every day of 2025 that has tests
+  aoc download 2024 5       download 2024 day 5 (creates the day if missing)
+  aoc readme                regenerate all READMEs
+  aoc setup                 save your adventofcode.com session cookie
+
+The old flags still work: -n, -run, -t, -d, -r, -s.
+"""
+
+# Old flag spellings, mapped to the commands that replaced them
+LEGACY_FLAGS = {
+    "-n": "new",
+    "--next": "new",
+    "-run": "run",
+    "--run": "run",
+    "-t": "test",
+    "--test": "test",
+    "-d": "download",
+    "--download": "download",
+    "-r": "readme",
+    "--readme": "readme",
+    "-s": "setup",
+    "--setup": "setup",
+}
 
 
 def use_utf8_output():
@@ -39,450 +65,135 @@ def use_utf8_output():
     os.environ.setdefault("PYTHONIOENCODING", "utf-8:replace")
 
 
-def show_help():
-    """Display help information."""
-    help_text = """
-Advent of Code CLI Tool
-=======================
-
-Usage: aoc [OPTION] [ARGS]
-
-Options:
-  -n, --next        Create the next day's folder structure with template files
-  -d, --download    Download input for a specific day (or today's day)
-  -run              Run solution(s) for a specific year/day/part
-  -t, --test        Check solution(s) against the example answers in `tests`
-  -s, --setup       Setup your Advent of Code session cookie
-  -r, --readme      Generate README files for all years based on metadata
-  -h, --help        Show this help message and exit
-
-Examples:
-  aoc -n                    # Create next day (e.g., day 10)
-  aoc --next                # Same as above
-  aoc -d                    # Download input for today's/latest day
-  aoc -d 5                  # Download input for day 5 (latest year)
-  aoc -d 2024 5             # Download input for year 2024, day 5
-  aoc --download 5          # Same as -d 5
-  aoc -run 2025             # Run ALL days for year 2025
-  aoc -run 5                # Run day 5 (latest year, both parts)
-  aoc -run 5 2              # Run day 5 part2 (latest year)
-  aoc -run 2024 5           # Run year 2024, day 5 (both parts)
-  aoc -run 2024 5 2         # Run year 2024, day 5, part2
-  aoc -t                    # Test the latest day
-  aoc -t 5                  # Test day 5 (latest year)
-  aoc -t 2025               # Test ALL days of 2025 that have tests
-  aoc -t 2024 5             # Test year 2024, day 5
-  aoc -s                    # Setup session cookie
-  aoc --setup               # Same as above
-  aoc -r                    # Generate all README files
-  aoc -r 2025               # Generate README for year 2025 only
-  aoc --readme              # Same as above
-  aoc -h                    # Show this help
-
-Description:
-  -n, --next
-      Automatically detects the latest year and creates the next day's folder
-      with solution.py, and input.txt and test.input.txt in inputs/.
-
-  -d, --download [year] [day]
-      Download input from adventofcode.com for the specified day.
-      If no arguments: downloads for the latest day in the latest year
-      If one argument: downloads for that day in the latest year
-      If two arguments: downloads for specified year and day
-      Requires session cookie (see --setup)
-
-  -s, --setup
-      Interactive setup to save your Advent of Code session cookie.
-      This is required for downloading inputs.
-
-  -r, --readme [year]
-      Generates README.md files for each year folder based on the metadata.py
-      files, creating a table of problems and solutions.
-      If year is provided, only generates README for that year.
-
-  -run <year|day> [day] [part]
-      Run solution(s) for a specific year/day/part.
-      If one argument > 25: runs ALL days for that year (e.g., -run 2021)
-      If one argument <= 25: runs that day in the latest year (e.g., -run 5)
-      If two arguments (year, day): runs both parts for that year/day
-      If two arguments (day, part): runs that part for latest year
-      If three arguments: runs specified year, day, and part
-      Part defaults to running both parts if not specified.
-      Parts with `tests` are checked on their examples first, and a part
-      whose example fails is not run on the real input.
-
-  -t, --test [year|day] [day]
-      Run only the examples listed in the Day class's `tests`, e.g.
-          tests = {1: 42, 2: [1337, ("test.b.input.txt", 99)]}
-      Exits with 1 if any example fails.
-      No arguments: the latest day. One argument > 25: every day of that
-      year (days without tests are skipped). Otherwise like -run.
-
-  -h, --help
-      Displays this help message with all available commands.
-"""
-    print(help_text)
-
-
-def handle_download(args):
-    """Handle the download command."""
-    # Find the index of -d or --download flag and get arguments after it
-    try:
-        if "-d" in args:
-            flag_idx = args.index("-d")
-        else:
-            flag_idx = args.index("--download")
-        extra_args = args[flag_idx + 1 :]
-    except ValueError:
-        extra_args = []
-
-    if len(extra_args) == 0:
-        # No arguments: use latest year and next day
-        year = find_latest_year()
-        day = find_next_day(year)
-        print(f"Downloading input for year {year}, day {day}...")
-    elif len(extra_args) == 1:
-        # One argument: day only, use latest year
-        year = find_latest_year()
-        try:
-            day = int(extra_args[0])
-        except ValueError:
-            print(f"Error: Invalid day number '{extra_args[0]}'")
-            sys.exit(1)
-        print(f"Downloading input for year {year}, day {day}...")
-    elif len(extra_args) >= 2:
-        # Two arguments: year and day
-        try:
-            year = int(extra_args[0])
-            day = int(extra_args[1])
-        except ValueError:
-            print("Error: Invalid year or day number")
-            sys.exit(1)
-        print(f"Downloading input for year {year}, day {day}...")
-
-    # Validate day
-    if not 1 <= day <= 25:
-        print(f"Error: Day must be between 1 and 25, got {day}")
-        sys.exit(1)
-
-    # Check if session cookie exists
-    if not get_session_cookie():
-        print("\nNo session cookie found!")
-        print("Run 'aoc --setup' to configure your session cookie.")
-        sys.exit(1)
-
-    # Determine output path
-    project_root = Path(__file__).parent.parent
-    day_path = project_root / "years" / str(year) / str(day)
-
-    # If day folder doesn't exist, create it with all template files
-    if not day_path.exists():
-        print("Day folder doesn't exist, creating with templates...")
-        if create_day_folder(year, day, auto_download=True):
-            print(f"✓ Successfully created day {day} for year {year}")
-        else:
-            print("✗ Failed to create day folder")
-            sys.exit(1)
-    else:
-        # Day exists, just download input if it doesn't exist or is empty
-        input_path = day_path / INPUTS_DIR / INPUT_FILENAME
-        input_path.parent.mkdir(exist_ok=True)
-        if input_path.exists() and input_path.stat().st_size > 0:
-            print(f"Input file already exists at {input_path}")
-            print("Skipping download to avoid overwriting.")
-        else:
-            if download_input(year, day, input_path):
-                print(f"✓ Successfully downloaded to {input_path}")
-            else:
-                print("✗ Failed to download input")
-                sys.exit(1)
-
-
-def handle_readme(args):
-    """Handle the readme command."""
-    try:
-        if "-r" in args:
-            flag_idx = args.index("-r")
-        else:
-            flag_idx = args.index("--readme")
-        extra_args = args[flag_idx + 1 :]
-    except ValueError:
-        extra_args = []
-
-    if len(extra_args) >= 1:
-        try:
-            year = int(extra_args[0])
-            print(f"Generating README for year {year}...")
-            generate_readme(year)
-        except ValueError:
-            print(f"Error: Invalid year '{extra_args[0]}'")
-            sys.exit(1)
-    else:
-        generate_readme()
-
-
-def run_all_days_for_year(year):
-    """Run all solutions for a given year."""
-    year_path = project_root / "years" / str(year)
-
-    if not year_path.exists():
-        print(f"Error: Year {year} directory not found")
-        sys.exit(1)
-
-    print(f"\n{'=' * 60}")
-    print(f"Running all solutions for year {year}")
-    print(f"{'=' * 60}\n")
-
-    # Get all day directories (numeric folders)
-    day_dirs = sorted(
-        [d for d in year_path.iterdir() if d.is_dir() and d.name.isdigit()],
-        key=lambda x: int(x.name),
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="aoc",
+        description="Advent of Code helper.",
+        epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    commands = parser.add_subparsers(dest="command", metavar="<command>")
 
-    if not day_dirs:
-        print(f"No day directories found in year {year}")
-        sys.exit(0)
-
-    total_days = len(day_dirs)
-    success_count = 0
-
-    for day_dir in day_dirs:
-        day = day_dir.name
-        script_path = day_dir / SOLUTION_FILENAME
-
-        if not script_path.exists():
-            # Fallback to old structure
-            script_path = day_dir / OLD_PART1_FILENAME
-
-        if not script_path.exists():
-            print(f"Day {day:>2}: SKIP ({SOLUTION_FILENAME} not found)")
-            continue
-
-        print(f"\nDay {day:>2}:")
-        print("-" * 60)
-
-        sys.stdout.flush()  # keep our output ahead of the solution's when redirected
-        result = subprocess.run(
-            [sys.executable, script_path.name],
-            cwd=script_path.parent,
-            capture_output=False,
+    commands.add_parser("new", help="create the next day in the newest year")
+    for name, help_text in (
+        ("run", "run a day, one part of it, or a whole year"),
+        ("test", "check a day (or a year) against the answers in `tests`"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument(
+            "numbers", nargs="*", type=int, metavar="year/day/part", help="see below"
         )
-
-        if result.returncode == 0:
-            success_count += 1
-        else:
-            print(f"ERROR: Day {day} failed with return code {result.returncode}")
-
-    print(f"\n{'=' * 60}")
-    print(f"Completed: {success_count}/{total_days} days ran successfully")
-    print(f"{'=' * 60}\n")
-
-
-def find_script(year, day):
-    """The solution file for a day, or None."""
-    day_path = project_root / "years" / str(year) / str(day)
-    for name in (SOLUTION_FILENAME, OLD_PART1_FILENAME):
-        if (day_path / name).exists():
-            return day_path / name
-    return None
-
-
-def run_tests_for_day(script_path):
-    """Run a solution with AOC_TEST_ONLY set. Returns its exit code."""
-    sys.stdout.flush()  # keep our output ahead of the solution's when redirected
-    env = {**os.environ, "AOC_TEST_ONLY": "1"}
-    return subprocess.run(
-        [sys.executable, script_path.name], cwd=script_path.parent, env=env
-    ).returncode
-
-
-def test_all_days_for_year(year):
-    """Check the examples of every day in a year that has tests."""
-    year_path = project_root / "years" / str(year)
-    if not year_path.exists():
-        print(f"Error: Year {year} directory not found")
-        sys.exit(1)
-
-    days = sorted(
-        int(d.name) for d in year_path.iterdir() if d.is_dir() and d.name.isdigit()
+    download = commands.add_parser(
+        "download", help="download a day's input (creates the day if missing)"
     )
-    passed, failed, untested = [], [], []
-    for day in days:
-        script_path = find_script(year, day)
-        if script_path is None:
-            continue
-        code = run_tests_for_day(script_path)
-        if code == 0:
-            passed.append(day)
-        elif code == EXIT_NO_TESTS:
-            untested.append(day)
-        else:
-            failed.append(day)
-
-    print(f"{'=' * 60}")
-    print(f"Tests for {year}: {len(passed)} passed, {len(failed)} failed")
-    if failed:
-        print(f"  Failed:   days {', '.join(map(str, failed))}")
-    if untested:
-        print(f"  No tests: days {', '.join(map(str, untested))}")
-    print(f"{'=' * 60}\n")
-    sys.exit(1 if failed else 0)
+    download.add_argument("numbers", nargs="*", type=int, metavar="year/day")
+    readme = commands.add_parser("readme", help="regenerate the READMEs")
+    readme.add_argument("year", nargs="?", type=int)
+    commands.add_parser("setup", help="save your adventofcode.com session cookie")
+    return parser
 
 
-def handle_test(args):
-    """Handle the test command."""
-    flag = "-t" if "-t" in args else "--test"
-    extra_args = args[args.index(flag) + 1 :]
-
-    try:
-        numbers = [int(a) for a in extra_args[:2]]
-    except ValueError:
-        print("Error: Invalid arguments")
-        print("Usage: aoc -t [year] [day]")
-        sys.exit(1)
-
-    year = find_latest_year()
-    if not numbers:
-        day = find_next_day(year) - 1
-    elif len(numbers) == 1 and numbers[0] > 25:
-        test_all_days_for_year(numbers[0])
-    elif len(numbers) == 1:
-        day = numbers[0]
-    else:
-        year, day = numbers
-
-    script_path = find_script(year, day)
-    if script_path is None:
-        print(f"Error: No solution found for year {year}, day {day}")
-        sys.exit(1)
-
-    code = run_tests_for_day(script_path)
-    # "No tests" is not an error when asking for a single day
-    sys.exit(0 if code == EXIT_NO_TESTS else code)
+def normalize_argv(argv: list[str]) -> list[str]:
+    """Accept the old flag spellings: `aoc -run 5` is `aoc run 5`."""
+    if argv and argv[0] in LEGACY_FLAGS:
+        return [LEGACY_FLAGS[argv[0]], *argv[1:]]
+    return argv
 
 
-def handle_run(args):
-    """Handle the run command."""
-    try:
-        flag_idx = args.index("-run")
-        extra_args = args[flag_idx + 1 :]
-    except ValueError:
-        extra_args = []
-
-    if len(extra_args) == 0:
-        print("Error: Please specify at least a year or day number")
-        print("Usage: aoc -run <year> [day] [part]")
-        sys.exit(1)
-
-    # Parse arguments
-    year = find_latest_year()
-    day = None
-    part = None  # None = both parts
-
-    if len(extra_args) == 1:
-        # Could be just day (-run 5) or just year (-run 2021)
-        try:
-            value = int(extra_args[0])
-            # If value > 25, treat as year and run all days
-            if value > 25:
-                year = value
-                # Run all days for this year
-                run_all_days_for_year(year)
-                sys.exit(0)
-            else:
-                # Just a day number
-                day = value
-        except ValueError:
-            print(f"Error: Invalid number '{extra_args[0]}'")
-            sys.exit(1)
-    elif len(extra_args) == 2:
-        # Could be (day, part) or (year, day)
-        try:
-            first = int(extra_args[0])
-            second = int(extra_args[1])
-
-            # If first arg > 25, it's probably a year
-            if first > 25:
-                year = first
-                day = second
-            else:
-                day = first
-                part = second
-        except ValueError:
-            print("Error: Invalid arguments")
-            sys.exit(1)
-    elif len(extra_args) >= 3:
-        # year, day, part
-        try:
-            year = int(extra_args[0])
-            day = int(extra_args[1])
-            part = int(extra_args[2])
-        except ValueError:
-            print("Error: Invalid arguments")
-            sys.exit(1)
-
-    # Validate
-    if not 1 <= day <= 25:
-        print(f"Error: Day must be between 1 and 25, got {day}")
-        sys.exit(1)
-    if part not in (None, 1, 2):
-        print(f"Error: Part must be 1 or 2, got {part}")
-        sys.exit(1)
-
-    # Find the file (look for solution.py first, fallback to part{part}.py for older structure)
-    script_path = project_root / "years" / str(year) / str(day) / SOLUTION_FILENAME
-
-    if not script_path.exists():
-        # Fallback to old structure
-        script_path = (
-            project_root / "years" / str(year) / str(day) / f"part{part or 1}.py"
-        )
-
-    if not script_path.exists():
-        print(f"Error: File not found: {script_path}")
-        sys.exit(1)
-
-    # Solution.solve() reads AOC_PART to run only that part
-    env = dict(os.environ)
-    env.pop("AOC_PART", None)
-    if part is not None:
-        env["AOC_PART"] = str(part)
-
-    # Run the script from its directory so relative imports work
-    sys.stdout.flush()  # keep our output ahead of the solution's when redirected
-    result = subprocess.run(
-        [sys.executable, script_path.name], cwd=script_path.parent, env=env
-    )
-    sys.exit(result.returncode)
-
-
-def main():
-    """Main entry point for the CLI."""
+def main(argv: list[str] | None = None):
     use_utf8_output()
-
-    # If no arguments provided, show help
-    if len(sys.argv) == 1:
-        show_help()
+    parser = build_parser()
+    args = parser.parse_args(normalize_argv(sys.argv[1:] if argv is None else argv))
+    if args.command is None:
+        parser.print_help()
         sys.exit(0)
+    try:
+        sys.exit(COMMANDS[args.command](args))
+    except TargetError as e:
+        parser.error(str(e))
 
-    # Check for flags
-    if "-h" in sys.argv or "--help" in sys.argv:
-        show_help()
-    elif "-n" in sys.argv or "--next" in sys.argv:
-        create_next_day()
-    elif "-r" in sys.argv or "--readme" in sys.argv:
-        handle_readme(sys.argv)
-    elif "-s" in sys.argv or "--setup" in sys.argv:
-        setup_session_cookie()
-    elif "-d" in sys.argv or "--download" in sys.argv:
-        handle_download(sys.argv)
-    elif "-t" in sys.argv or "--test" in sys.argv:
-        handle_test(sys.argv)
-    elif "-run" in sys.argv:
-        handle_run(sys.argv)
+
+def cmd_new(args) -> int:
+    year = repo.latest_year()
+    day = repo.next_day(year)
+    print(f"\nCreating day {day} for year {year}...\n{'-' * 40}")
+    if not scaffold.create_day(year, day):
+        return 1
+    print(f"{'-' * 40}\nSuccessfully created years/{year}/{day}/")
+    return 0
+
+
+def _target(args, default_day: int | None, allow_part: bool = True) -> Target:
+    return resolve(args.numbers, repo.latest_year(), default_day, allow_part)
+
+
+def cmd_run(args) -> int:
+    target = _target(args, repo.latest_day(repo.latest_year()))
+    if target.day is None:
+        return runner.run_year(target.year)
+    return runner.run_day(target.year, target.day, target.part)
+
+
+def cmd_test(args) -> int:
+    target = _target(args, repo.latest_day(repo.latest_year()))
+    if target.day is None:
+        return runner.test_year(target.year)
+    code = runner.run_day(target.year, target.day, target.part, test_only=True)
+    # "No tests" is not an error when asking for a single day
+    return 0 if code == EXIT_NO_TESTS else code
+
+
+def cmd_download(args) -> int:
+    target = _target(args, repo.next_day(repo.latest_year()), allow_part=False)
+    if target.day is None:
+        raise TargetError("Give a day to download, e.g. `aoc download 2024 5`")
+    year, day = target.year, target.day
+    print(f"Downloading input for year {year}, day {day}...")
+
+    if not aoc_client.session_cookie():
+        print("\nNo session cookie found! Run 'aoc setup' first.")
+        return 1
+    if not repo.day_dir(year, day).exists():
+        return 0 if scaffold.create_day(year, day) else 1
+
+    path = repo.input_file(year, day)
+    if path.exists() and path.stat().st_size > 0:
+        print(f"Input already exists at {path}, not overwriting it.")
+        return 0
+    return 0 if scaffold.download_input(year, day) else 1
+
+
+def cmd_readme(args) -> int:
+    generate_readme(args.year)
+    return 0
+
+
+def cmd_setup(args) -> int:
+    print(f"Session Cookie Setup\n{'=' * 50}")
+    print("\nLooking for the cookie in your browser...")
+    session = browser_cookie.get_browser_cookie()
+    if session:
+        print("✓ Found session cookie in browser!")
     else:
-        print("Error: Unknown option. Use -h or --help for usage information.")
-        sys.exit(1)
+        print("Could not read the cookie from a browser.\n")
+        print(aoc_client.COOKIE_HELP)
+        session = input("\nPaste your session cookie here: ").strip()
+        if not session:
+            print("Error: No session cookie provided.")
+            return 1
+    path = aoc_client.save_session_cookie(session)
+    print(f"✓ Session cookie saved to {path} (it is in .gitignore)")
+    return 0
+
+
+COMMANDS = {
+    "new": cmd_new,
+    "run": cmd_run,
+    "test": cmd_test,
+    "download": cmd_download,
+    "readme": cmd_readme,
+    "setup": cmd_setup,
+}
 
 
 if __name__ == "__main__":

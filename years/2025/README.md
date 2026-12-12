@@ -1,7 +1,7 @@
 # 🎄 🎅 Advent of code 2025 🎅 🎄
 My Advent of Code (Season 2025) solutions written in Python 😀
 
-**12 days · 22 ⭐**
+**12 / 12 days · 22 / 24 ⭐**
 
 |#|Problem ☃|Stars|Solution ❄|Tags|
 |---|-------------|:---:|:-------------:|---|

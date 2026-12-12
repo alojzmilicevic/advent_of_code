@@ -1,0 +1,203 @@
+"""Pick an emoji for a puzzle from words in its title."""
+
+# Keyword to emoji mapping for auto-suggestion
+EMOJI_KEYWORDS = {
+    # Nature & Weather
+    "tree": "🎄",
+    "snow": "❄️",
+    "ice": "🧊",
+    "star": "⭐",
+    "light": "💡",
+    "fire": "🔥",
+    "water": "💧",
+    "rock": "🪨",
+    "mountain": "⛰️",
+    # Christmas themed
+    "christmas": "🎄",
+    "gift": "🎁",
+    "present": "🎁",
+    "santa": "🎅",
+    "elf": "🧝",
+    "reindeer": "🦌",
+    "sleigh": "🛷",
+    "candy": "🍬",
+    "stocking": "🧦",
+    "wreath": "🎄",
+    "ornament": "🎄",
+    "chimney": "🏠",
+    "north pole": "🎅",
+    # Buildings & Places
+    "house": "🏠",
+    "factory": "🏭",
+    "warehouse": "🏭",
+    "shop": "🏪",
+    "lobby": "🏛️",
+    "room": "🚪",
+    "door": "🚪",
+    "entrance": "🚪",
+    "bridge": "🌉",
+    "tower": "🗼",
+    "castle": "🏰",
+    "cave": "🕳️",
+    "garden": "🌻",
+    "farm": "🌾",
+    "forest": "🌲",
+    "jungle": "🌴",
+    "lab": "🧪",
+    "laboratory": "🧪",
+    "reactor": "⚛️",
+    "theater": "🎬",
+    "cinema": "🎬",
+    "movie": "🎬",
+    "playground": "🎮",
+    "cafeteria": "🍽️",
+    "kitchen": "🍳",
+    "basement": "🏚️",
+    "attic": "🏠",
+    "apartment": "🏢",
+    # Objects
+    "robot": "🤖",
+    "machine": "⚙️",
+    "gear": "⚙️",
+    "engine": "🔧",
+    "map": "🗺️",
+    "compass": "🧭",
+    "key": "🔑",
+    "lock": "🔐",
+    "box": "📦",
+    "package": "📦",
+    "rope": "🪢",
+    "ribbon": "🎀",
+    "mirror": "🪞",
+    "lens": "🔍",
+    "printer": "🖨️",
+    "print": "🖨️",
+    "trash": "🗑️",
+    "pipe": "🔧",
+    "wire": "🔌",
+    "cable": "🔌",
+    "lantern": "🏮",
+    "lamp": "💡",
+    "candle": "🕯️",
+    "cookie": "🍪",
+    "paper": "📄",
+    "string": "🧵",
+    "packet": "📦",
+    "passport": "📕",
+    # Transport
+    "ship": "🚢",
+    "boat": "⛵",
+    "submarine": "🚤",
+    "rocket": "🚀",
+    "plane": "✈️",
+    "train": "🚂",
+    "cart": "🛒",
+    "car": "🚗",
+    "ferry": "⛴️",
+    # Science & Math
+    "math": "🔢",
+    "number": "🔢",
+    "code": "💻",
+    "hash": "#️⃣",
+    "sequence": "🔢",
+    "pattern": "🔷",
+    "grid": "📊",
+    "cube": "🧊",
+    "hex": "⬡",
+    "binary": "🔢",
+    "signal": "📡",
+    "radar": "📡",
+    "circuit": "🔌",
+    "logic": "🧠",
+    "register": "💾",
+    "memory": "🧠",
+    "amplifier": "📢",
+    "sensor": "📡",
+    "scanner": "📡",
+    "calibration": "🎯",
+    # Creatures
+    "monkey": "🐒",
+    "elephant": "🐘",
+    "crab": "🦀",
+    "octopus": "🐙",
+    "fish": "🐟",
+    "whale": "🐋",
+    "amphipod": "🦐",
+    "lanternfish": "🐠",
+    "dragon": "🐉",
+    "sea": "🌊",
+    "squid": "🦑",
+    # Games & Actions
+    "game": "🎮",
+    "dice": "🎲",
+    "card": "🃏",
+    "puzzle": "🧩",
+    "race": "🏁",
+    "chase": "🏃",
+    "search": "🔍",
+    "find": "🔍",
+    "spin": "🔄",
+    "shuffle": "🔀",
+    "sort": "📊",
+    "count": "🔢",
+    # Abstract
+    "path": "🛤️",
+    "route": "🛤️",
+    "passage": "🚶",
+    "beacon": "📡",
+    "time": "⏰",
+    "space": "🌌",
+    "portal": "🌀",
+    "dimension": "🌀",
+    "magic": "✨",
+    "trick": "🎩",
+    "secret": "🤫",
+    "transparent": "👻",
+    "infinite": "♾️",
+    "spiral": "🌀",
+    "loop": "🔄",
+    # Intcode / Computer
+    "intcode": "💻",
+    "computer": "💻",
+    "program": "💻",
+    "opcode": "💻",
+    "ascii": "💻",
+    "springdroid": "🤖",
+    "droid": "🤖",
+    # Misc AoC themes
+    "orbit": "🪐",
+    "planet": "🪐",
+    "asteroid": "☄️",
+    "moon": "🌙",
+    "oxygen": "💨",
+    "fuel": "⛽",
+    "password": "🔐",
+    "image": "🖼️",
+    "layer": "📚",
+    "floor": "🏢",
+    "level": "📊",
+    "safe": "🔒",
+}
+
+DEFAULT_EMOJI = "🎄"
+
+
+def suggest(title: str | None) -> str | None:
+    """The emoji of the first keyword found in the title, or None."""
+    if not title:
+        return None
+    title = title.lower()
+    for keyword, emoji in EMOJI_KEYWORDS.items():
+        if keyword in title:
+            return emoji
+    return None
+
+
+def ask(title: str, suggested: str | None = None) -> str:
+    """Ask for an emoji; Enter keeps the suggestion (or the default)."""
+    fallback = suggested or DEFAULT_EMOJI
+    try:
+        answer = input(f'Enter emoji for "{title}" (Enter for {fallback}): ').strip()
+    except (EOFError, KeyboardInterrupt, OSError):  # no terminal to ask in
+        return fallback
+    return answer or fallback

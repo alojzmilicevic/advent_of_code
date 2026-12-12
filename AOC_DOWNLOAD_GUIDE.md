@@ -9,7 +9,7 @@ The CLI now supports automatically downloading input files from adventofcode.com
 ### 1. Setup Your Session Cookie (One-time)
 
 ```bash
-aoc --setup
+aoc setup
 ```
 
 This first tries to read the cookie from your browser, and otherwise prompts you to paste it. It is saved to `.aoc_session` (this file is in `.gitignore` to keep it private).
@@ -36,18 +36,18 @@ Once your session cookie is configured, you can download inputs:
 
 ```bash
 # Download input for the latest day (auto-detects based on your folders)
-aoc -d
+aoc download
 
 # Download input for day 5 (latest year)
-aoc -d 5
+aoc download 5
 
 # Download input for year 2024, day 5
-aoc -d 2024 5
+aoc download 2024 5
 ```
 
 ## Alternative: Environment Variable
 
-Instead of using `--setup`, you can set an environment variable:
+Instead of using `aoc setup`, you can set an environment variable:
 
 **Windows (PowerShell):**
 ```powershell
@@ -66,7 +66,7 @@ export AOC_SESSION=your_session_cookie_here
 
 ## Automatic Download When Creating New Day
 
-When you create a new day with `aoc --next`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `inputs/input.txt` file instead.
+When you create a new day with `aoc new`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `inputs/input.txt` file instead.
 
 ## File Locations
 
@@ -76,13 +76,13 @@ When you create a new day with `aoc --next`, the CLI will automatically attempt 
 ## Troubleshooting
 
 ### "No session cookie found"
-Run `aoc --setup` to configure your session cookie.
+Run `aoc setup` to configure your session cookie.
 
-### "Day X not found for year Y"
+### "Not found (404)"
 The puzzle might not be released yet. Puzzles are released at midnight EST (UTC-5).
 
-### "Invalid session cookie"
-Your session cookie may have expired. Log in to Advent of Code again and update your cookie with `aoc --setup`.
+### "Bad request (400)"
+Your session cookie may have expired. Log in to Advent of Code again and update your cookie with `aoc setup`.
 
 ## Security Note
 

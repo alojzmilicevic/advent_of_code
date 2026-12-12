@@ -1,7 +1,7 @@
 # 🎄 🎅 Advent of code 2021 🎅 🎄
 My Advent of Code (Season 2021) solutions written in Python 😀
 
-**15 days · 30 ⭐**
+**15 / 25 days · 30 / 50 ⭐**
 
 |#|Problem ☃|Stars|Solution ❄|Tags|
 |---|-------------|:---:|:-------------:|---|

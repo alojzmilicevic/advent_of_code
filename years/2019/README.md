@@ -1,7 +1,7 @@
 # 🎄 🎅 Advent of code 2019 🎅 🎄
 My Advent of Code (Season 2019) solutions written in Python 😀
 
-**7 days · 14 ⭐**
+**7 / 25 days · 14 / 50 ⭐**
 
 |#|Problem ☃|Stars|Solution ❄|Tags|
 |---|-------------|:---:|:-------------:|---|
