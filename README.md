@@ -61,8 +61,9 @@ settings for the example (a smaller grid, fewer steps).
 ```
 years/YYYY/D/
   solution.py        # class Day(Solution) with part1 / part2
-  input.txt          # puzzle input
-  test.input.txt     # the example from the puzzle text
+  inputs/
+    input.txt        # puzzle input
+    test.input.txt   # the example from the puzzle text (more: test.b.input.txt, ...)
 common/solution.py   # base class: loads input, checks examples, prints both parts
 lib/                 # shared helpers
   graph.py           #   undirected graphs

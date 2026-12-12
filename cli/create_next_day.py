@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 from datetime import datetime
-from cli.constants import SOLUTION_FILENAME, INPUT_FILENAME, TEST_INPUT_FILENAME
+from cli.constants import SOLUTION_FILENAME, INPUT_FILENAME, TEST_INPUT_FILENAME, INPUTS_DIR
 
 
 # Template for new solution files
@@ -15,7 +15,7 @@ class Day(Solution):
 
     def part1(self):
         # self.data is list of lines, self.raw_input is the raw string
-        # self.test_data / self.test_raw_input are the same for test.input.txt
+        # self.test_data / self.test_raw_input are the same for inputs/test.input.txt
         return None
     
     def part2(self):
@@ -137,7 +137,9 @@ def create_day_folder(year, day, auto_download=True):
     print(f"  Created {SOLUTION_FILENAME}")
 
     # Download or create input file
-    input_file = day_path / INPUT_FILENAME
+    inputs_path = day_path / INPUTS_DIR
+    inputs_path.mkdir()
+    input_file = inputs_path / INPUT_FILENAME
     downloaded = False
     session = get_session_cookie()
 
@@ -151,11 +153,11 @@ def create_day_folder(year, day, auto_download=True):
 
     if not downloaded:
         input_file.touch()
-        print(f"  Created empty {INPUT_FILENAME}")
+        print(f"  Created empty {INPUTS_DIR}/{INPUT_FILENAME}")
 
     # Create test input file
-    (day_path / TEST_INPUT_FILENAME).touch()
-    print(f"  Created {TEST_INPUT_FILENAME}")
+    (inputs_path / TEST_INPUT_FILENAME).touch()
+    print(f"  Created {INPUTS_DIR}/{TEST_INPUT_FILENAME}")
 
     # Fetch and add metadata
     add_metadata(year, day, session=session, interactive=True)

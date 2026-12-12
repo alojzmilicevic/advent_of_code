@@ -16,7 +16,13 @@ from cli.create_next_day import main as create_next_day
 from cli.aoc_downloader import download_input, setup_session_cookie, get_session_cookie
 from cli.create_next_day import find_latest_year, find_next_day, create_day_folder
 from cli.readme_generator import main as generate_readme
-from cli.constants import SOLUTION_FILENAME, OLD_PART1_FILENAME, OLD_PART2_FILENAME
+from cli.constants import (
+    SOLUTION_FILENAME,
+    OLD_PART1_FILENAME,
+    OLD_PART2_FILENAME,
+    INPUT_FILENAME,
+    INPUTS_DIR,
+)
 from common.solution import EXIT_NO_TESTS
 
 
@@ -77,7 +83,7 @@ Examples:
 Description:
   -n, --next
       Automatically detects the latest year and creates the next day's folder
-      with solution.py, input.txt, and test.input.txt files.
+      with solution.py, and input.txt and test.input.txt in inputs/.
 
   -d, --download [year] [day]
       Download input from adventofcode.com for the specified day.
@@ -180,7 +186,8 @@ def handle_download(args):
             sys.exit(1)
     else:
         # Day exists, just download input if it doesn't exist or is empty
-        input_path = day_path / "input.txt"
+        input_path = day_path / INPUTS_DIR / INPUT_FILENAME
+        input_path.parent.mkdir(exist_ok=True)
         if input_path.exists() and input_path.stat().st_size > 0:
             print(f"Input file already exists at {input_path}")
             print("Skipping download to avoid overwriting.")

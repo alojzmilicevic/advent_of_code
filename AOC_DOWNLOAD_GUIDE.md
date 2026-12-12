@@ -66,12 +66,12 @@ export AOC_SESSION=your_session_cookie_here
 
 ## Automatic Download When Creating New Day
 
-When you create a new day with `aoc --next`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `input.txt` file instead.
+When you create a new day with `aoc --next`, the CLI will automatically attempt to download the input file if your session cookie is configured. If it fails or you haven't set up the cookie, it will create an empty `inputs/input.txt` file instead.
 
 ## File Locations
 
 - **Session cookie file:** `.aoc_session` (in project root)
-- **Downloaded inputs:** `years/{YEAR}/{DAY}/input.txt`
+- **Downloaded inputs:** `years/{YEAR}/{DAY}/inputs/input.txt`
 
 ## Troubleshooting
 

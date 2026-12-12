@@ -9,7 +9,11 @@ import os
 import sys
 import traceback
 
+INPUT = "input.txt"
 TEST_INPUT = "test.input.txt"
+# Input files live in this subfolder of the day (the day folder itself
+# is still searched, for files not moved there)
+INPUTS_DIR = "inputs"
 PART_METHODS = {1: "part1", 2: "part2", "run": "run"}
 # Exit codes when only running tests (aoc -t): pytest uses 5 for "no tests"
 EXIT_TESTS_FAILED = 1
@@ -46,22 +50,14 @@ class Solution:
         else:
             caller_dir = Path(inspect.stack()[1].filename).resolve().parent
 
+        self.dir = caller_dir
+
         # True when running on an example, e.g. to use a smaller grid size
         self.is_test = test or is_test
 
         if input_file is None:
-            if test:
-                input_file = caller_dir / TEST_INPUT
-            else:
-                input_file = caller_dir / "input.txt"
-        else:
-            # If relative path, resolve from caller's directory
-            input_file = Path(input_file)
-            if not input_file.is_absolute():
-                input_file = caller_dir / input_file
-
-        self.input_path = Path(input_file)
-        self.dir = caller_dir
+            input_file = TEST_INPUT if test else INPUT
+        self.input_path = self.path(input_file)
 
         # Extract year and day from path (years/{year}/{day}/...)
         self.day = caller_dir.name
@@ -77,15 +73,26 @@ class Solution:
             self.raw_input = ""
             self.data = []
 
+    def path(self, filename: str | Path) -> Path:
+        """Where an input file of this day is: inputs/<filename>, or
+        <filename> in the day folder. Missing files point into inputs/."""
+        filename = Path(filename)
+        if filename.is_absolute():
+            return filename
+        for folder in (self.dir / INPUTS_DIR, self.dir):
+            if (folder / filename).exists():
+                return folder / filename
+        return self.dir / INPUTS_DIR / filename
+
     def read(self, filename: str) -> str:
-        """Raw, stripped text of a file in this day's folder ("" if missing)."""
-        path = self.dir / filename
+        """Raw, stripped text of an input file of this day ("" if missing)."""
+        path = self.path(filename)
         if not path.exists():
             return ""
         return path.read_text(encoding="utf-8").strip()
 
     def load(self, filename: str):
-        """A file in this day's folder, parsed with parse_input.
+        """An input file of this day, parsed with parse_input.
         Example: self.load("test.input.b.txt")
         """
         return self.parse_input(self.read(filename))
@@ -167,7 +174,7 @@ class Solution:
             if filename != TEST_INPUT:
                 label += f" ({filename})"
 
-            if not (self.dir / filename).exists():
+            if not self.path(filename).exists():
                 print(f"   ❌ Test {label} {arrow} {filename} not found")
                 failed.add(part)
                 continue
