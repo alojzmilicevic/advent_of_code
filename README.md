@@ -33,11 +33,28 @@ aoc --setup                     # save your session cookie, see AOC_DOWNLOAD_GUI
 ```bash
 aoc -n          # create the next day in the newest year and download its input
 aoc -run 5      # run day 5 of the newest year
+aoc -t 5        # check day 5 against its example answers
+aoc -t 2026     # check every day of 2026 that has example answers
 aoc -d 2026 1   # create a specific day
 aoc -r          # regenerate all READMEs, including the table above
 ```
 
 Run `aoc -h` for all options.
+
+## Example answers
+
+Put the answers from the puzzle text on the `Day` class:
+
+```python
+class Day(Solution):
+    tests = {1: 42, 2: 1337}                              # test.input.txt
+    # tests = {1: 42, 2: [1337, ("test.b.input.txt", 99)]}  # more examples
+```
+
+`aoc -run` then checks each part on its examples first, and skips a part
+on the real input if its example fails. `aoc -t` checks only the examples.
+`self.is_test` is `True` while an example runs, for puzzles that use other
+settings for the example (a smaller grid, fewer steps).
 
 ## Layout
 
@@ -46,7 +63,7 @@ years/YYYY/D/
   solution.py        # class Day(Solution) with part1 / part2
   input.txt          # puzzle input
   test.input.txt     # the example from the puzzle text
-common/solution.py   # base class: loads input, times and prints both parts
+common/solution.py   # base class: loads input, checks examples, prints both parts
 lib/                 # shared helpers
   graph.py           #   undirected graphs
   point2d.py         #   2D points with + - and rotation
