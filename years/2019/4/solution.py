@@ -4,7 +4,7 @@ from common.solution import Solution
 class Day(Solution):
     def parse_input(self, raw: str):
         return None
-    
+
     def part1(self):
         start = 146810
         end = 612564
@@ -29,7 +29,7 @@ class Day(Solution):
                 total += 1
 
         return total
-    
+
     def part2(self):
         start = 146810
         end = 612564

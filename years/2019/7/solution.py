@@ -1,15 +1,17 @@
-from common.solution import Solution
-from itertools import permutations, cycle
 import sys
+from itertools import cycle, permutations
 from pathlib import Path
+
+from common.solution import Solution
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from computer import Computer
 
 
 class Day(Solution):
     def parse_input(self, raw: str):
-        return [int(x) for x in raw.strip().split(',')]
-    
+        return [int(x) for x in raw.strip().split(",")]
+
     def part1(self):
         ans = 0
         phase_set = permutations(range(5), 5)
@@ -21,7 +23,7 @@ class Day(Solution):
             ans = max(ans, output)
 
         return ans
-    
+
     def part2(self):
         ans = 0
         phase_set = list(permutations(range(5, 10), 5))

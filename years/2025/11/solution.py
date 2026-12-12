@@ -3,14 +3,14 @@ from common.solution import Solution
 
 class Day(Solution):
     def parse_input(self, raw: str):
-        return [x.split(":") for x in raw.strip().split('\n')]
-    
+        return [x.split(":") for x in raw.strip().split("\n")]
+
     def parse_line(self, raw_line):
         """Parse a line into root and neighbors"""
         root = raw_line[0]
         rest = raw_line[1].strip().split(" ")
         return root, rest
-    
+
     def create_adj_list(self):
         """Create adjacency list from input data"""
         d = {}
@@ -18,7 +18,7 @@ class Day(Solution):
             root, rest = self.parse_line(line)
             d.setdefault(root, []).extend(rest)
         return d
-    
+
     def count_paths(self, start, end, special_nodes=None):
         """Count paths from start to end, tracking special nodes"""
         g = self.create_adj_list()
@@ -50,14 +50,14 @@ class Day(Solution):
             return memo[key]
 
         return dfs(start, 0)
-    
+
     def part1(self):
         """Count total paths from 'you' to 'out'"""
         start = "you"
         end = "out"
         total_paths, _ = self.count_paths(start, end)
         return total_paths
-    
+
     def part2(self):
         """Count paths from 'svr' to 'out' visiting both 'dac' and 'fft'"""
         start = "svr"

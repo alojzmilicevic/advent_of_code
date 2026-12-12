@@ -1,6 +1,7 @@
 from common.solution import Solution
 from lib.point2d import Point2D
 
+
 class Day(Solution):
     def has_square(self, row, col, data):
         return data[row][col] == "#"
@@ -31,7 +32,12 @@ class Day(Solution):
 
     def part2(self):
         data = self.data
-        trees = {(r, c) for r, row in enumerate(data) for c, ch in enumerate(row) if ch == "#"}
+        trees = {
+            (r, c)
+            for r, row in enumerate(data)
+            for c, ch in enumerate(row)
+            if ch == "#"
+        }
         sorted_trees = sorted(trees)
         total = 0
 
@@ -41,10 +47,10 @@ class Day(Solution):
             for row2, col2 in sorted_trees:
                 if (row2, col2) == (row, col):
                     continue
-                b = Point2D(col2, row2) 
+                b = Point2D(col2, row2)
 
-                delta = b-a
-                if not(delta.x > 0 and delta.y >= 0):
+                delta = b - a
+                if not (delta.x > 0 and delta.y >= 0):
                     continue
 
                 edge = delta.cw_rotate()
@@ -53,8 +59,7 @@ class Day(Solution):
                 if (c.y, c.x) in trees and (d.y, d.x) in trees:
                     total += 1
 
-        return (total)
+        return total
 
-        
 
 Day().solve()

@@ -1,6 +1,6 @@
-from turtle import position
-from common.solution import Solution
 import re
+
+from common.solution import Solution
 
 pattern = re.compile(r"^\w+|\d+")
 

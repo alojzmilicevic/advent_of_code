@@ -1,6 +1,6 @@
+import inspect
 import os
 from pathlib import Path
-import inspect
 
 
 def read_file(file_name):
@@ -9,9 +9,9 @@ def read_file(file_name):
         caller_frame = inspect.stack()[1]
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
-    
+
     with open(file_name, "r", encoding="utf-8") as f:
-        return [line.replace('\n', '') for line in f]
+        return [line.replace("\n", "") for line in f]
 
 
 def read_lines(file_name, token):
@@ -20,9 +20,9 @@ def read_lines(file_name, token):
         caller_frame = inspect.stack()[1]
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
-    
-    with open(file_name, 'r', encoding='utf-8') as f:
-        return [line.replace('\n', '').split(token) for line in f]
+
+    with open(file_name, "r", encoding="utf-8") as f:
+        return [line.replace("\n", "").split(token) for line in f]
 
 
 def read_line(file_name, token):
@@ -31,13 +31,13 @@ def read_line(file_name, token):
         caller_frame = inspect.stack()[1]
         caller_path = Path(caller_frame.filename).parent
         file_name = caller_path / file_name
-    
-    with open(file_name, 'r', encoding='utf-8') as f:
+
+    with open(file_name, "r", encoding="utf-8") as f:
         line = f.readline()
 
         if token is None:
             return line
-        if token == '':
+        if token == "":
             return list(line)
         return line.split(token)
 

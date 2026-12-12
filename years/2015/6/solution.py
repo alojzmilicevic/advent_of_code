@@ -1,7 +1,9 @@
+import re
+
 from common.grid import Grid
 from common.solution import Solution
 from lib.point2d import Point2D
-import re
+
 
 class Day(Solution):
     def part1(self):
@@ -18,10 +20,9 @@ class Day(Solution):
                 g.activate_range(p1, p2)
             else:
                 g.deactivate_range(p1, p2)
-        
 
         return g.sum()
-    
+
     def part2(self):
         g = Grid(1000, 1000)
         for line in self.data:
@@ -36,8 +37,7 @@ class Day(Solution):
             elif "turn on" in line:
                 g.increment_range(p1, p2)
             else:
-                g.decrement_range(p1, p2)   
-        
+                g.decrement_range(p1, p2)
 
         return g.sum()
 

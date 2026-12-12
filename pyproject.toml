@@ -23,3 +23,7 @@ aoc = "cli.aoc:main"
 py-modules = ["linereader"]
 packages = ["cli", "common", "lib"]
 
+
+[tool.ruff.lint.per-file-ignores]
+# Day classes set `tests = {...}` as class-level config (typed ClassVar in Solution)
+"years/**/*.py" = ["RUF012"]

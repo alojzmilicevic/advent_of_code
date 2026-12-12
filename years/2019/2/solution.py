@@ -1,6 +1,7 @@
-from common.solution import Solution
 import sys
 from pathlib import Path
+
+from common.solution import Solution
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from computer import Computer

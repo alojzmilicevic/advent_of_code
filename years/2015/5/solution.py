@@ -1,5 +1,6 @@
-from common.solution import Solution
 import re
+
+from common.solution import Solution
 
 p1_pattern = re.compile(r"^(?!.*(?:ab|cd|pq|xy))" r"(?=(?:.*[aeiou]){3,})" r".*(.)\1")
 

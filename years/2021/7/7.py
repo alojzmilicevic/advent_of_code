@@ -1,7 +1,8 @@
 from statistics import median
+
 from linereader import read_line
 
-data = [int(x) for x in read_line('7.input.txt', ',')]
+data = [int(x) for x in read_line("7.input.txt", ",")]
 
 med = int(median(data))
 

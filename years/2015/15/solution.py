@@ -1,5 +1,6 @@
-from common.solution import Solution
 import re
+
+from common.solution import Solution
 
 pattern = re.compile(r"-?\d+")
 
@@ -31,7 +32,6 @@ class Day(Solution):
             print()
 
         # self.data is list of lines, self.raw_input is the raw string
-        return None
 
     def part2(self):
         return None

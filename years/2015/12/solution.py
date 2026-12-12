@@ -1,7 +1,7 @@
-from pprint import pprint
-from common.solution import Solution
-import re
 import json
+import re
+
+from common.solution import Solution
 
 
 class Day(Solution):

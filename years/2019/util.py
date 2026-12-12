@@ -19,4 +19,3 @@ class Parameter:
     def __init__(self, mode, offset):
         self.mode = mode
         self.offset = offset
-

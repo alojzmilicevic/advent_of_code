@@ -1,6 +1,7 @@
-from itertools import permutations
-from common.solution import Solution
 import re
+from itertools import permutations
+
+from common.solution import Solution
 
 
 class Day(Solution):

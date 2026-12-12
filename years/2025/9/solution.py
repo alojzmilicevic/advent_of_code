@@ -16,8 +16,7 @@ class Day(Solution):
                 b = points[j]
                 dx = abs(a.x - b.x) + 1
                 dy = abs(a.y - b.y) + 1
-                if dx * dy > max_area:
-                    max_area = dx * dy
+                max_area = max(max_area, dx * dy)
 
         return max_area
 

@@ -3,16 +3,16 @@ from common.solution import Solution
 
 class Day(Solution):
     def move(self, x, y, char):
-        if char == '^':
+        if char == "^":
             return x, y + 1
-        elif char == 'v':
+        elif char == "v":
             return x, y - 1
-        elif char == '>':
+        elif char == ">":
             return x + 1, y
-        elif char == '<':
+        elif char == "<":
             return x - 1, y
         return x, y
-    
+
     def part1(self):
         visited = {(0, 0)}
         x, y = 0, 0
@@ -21,7 +21,7 @@ class Day(Solution):
             x, y = self.move(x, y, char)
             visited.add((x, y))
         return len(visited)
-    
+
     def part2(self):
         visited = {(0, 0)}
         santa = [0, 0]

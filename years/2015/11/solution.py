@@ -1,6 +1,6 @@
-from common.solution import Solution
-
 import re
+
+from common.solution import Solution
 
 p1_pattern = re.compile(
     r"^(?=.*(?:abc|bcd|cde|def|efg|fgh|ghi|hjk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz))(?=.*(\w)\1.*(\w)\2)[^iol]+$"

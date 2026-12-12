@@ -1,8 +1,13 @@
 import sys
-from pathlib import Path
 from datetime import datetime
-from cli.constants import SOLUTION_FILENAME, INPUT_FILENAME, TEST_INPUT_FILENAME, INPUTS_DIR
+from pathlib import Path
 
+from cli.constants import (
+    INPUT_FILENAME,
+    INPUTS_DIR,
+    SOLUTION_FILENAME,
+    TEST_INPUT_FILENAME,
+)
 
 # Template for new solution files
 SOLUTION_TEMPLATE = """# tags:
@@ -107,7 +112,7 @@ def ensure_year_folder(year_path):
     init_path = year_path / "__init__.py"
     if not init_path.exists():
         init_path.touch()
-        print(f"  Created __init__.py")
+        print("  Created __init__.py")
 
     return created
 
@@ -149,7 +154,7 @@ def create_day_folder(year, day, auto_download=True):
             print(f"  ✓ Downloaded {INPUT_FILENAME} from adventofcode.com")
             downloaded = True
         else:
-            print(f"  ✗ Could not download input (creating empty file)")
+            print("  ✗ Could not download input (creating empty file)")
 
     if not downloaded:
         input_file.touch()

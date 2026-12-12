@@ -68,7 +68,9 @@ class Day(Solution):
         uf = make_uf(self.data)
         target = "SHOVEL"
         group = uf.find(target)
-        rows = [parts for row in self.data if uf.find((parts := row.split())[0]) == group]
+        rows = [
+            parts for row in self.data if uf.find((parts := row.split())[0]) == group
+        ]
         solved = {}
 
         while target not in solved:
@@ -80,7 +82,9 @@ class Day(Solution):
                         solved[name] = solved[other] + pt(offset)
                     case [name, "is", offset, "from", other] if name in solved:
                         solved[other] = solved[name] - pt(offset)
-                    case [name, "is", "between", a, "and", b] if a in solved and b in solved:
+                    case [name, "is", "between", a, "and", b] if (
+                        a in solved and b in solved
+                    ):
                         p = solved[a] + solved[b]
                         solved[name] = Point2D(p.x // 2, p.y // 2)
 

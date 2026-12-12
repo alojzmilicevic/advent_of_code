@@ -12,9 +12,9 @@ class Day(Solution):
             else:
                 cal = int(self.data[i])
                 cur_cal += cal
-        
+
         return max(elf_calories)
-    
+
     def part2(self):
         elf_calories = []
         cur_cal = 0
@@ -25,7 +25,7 @@ class Day(Solution):
             else:
                 cal = int(self.data[i])
                 cur_cal += cal
-        
+
         sorted_elf_calories = sorted(elf_calories, reverse=True)
         return sorted_elf_calories[0] + sorted_elf_calories[1] + sorted_elf_calories[2]
 

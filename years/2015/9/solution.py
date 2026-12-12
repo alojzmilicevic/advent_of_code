@@ -1,6 +1,6 @@
 from itertools import permutations
+
 from common.solution import Solution
-from common.grid_printer import print_table, Colors
 
 
 class Day(Solution):

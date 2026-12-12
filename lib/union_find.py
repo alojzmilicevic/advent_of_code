@@ -8,14 +8,12 @@ class UnionFind:
             self.parent[x] = x
             self.size[x] = 1
 
-
     def find(self, x):
         self._make_set(x)
         if self.parent[x] == x:
             return x
         self.parent[x] = self.find(self.parent[x])
         return self.parent[x]
-
 
     def union(self, x, y):
         x = self.find(x)

@@ -2,8 +2,9 @@ import ast
 import re
 from glob import glob
 from pathlib import Path
+
+from cli.constants import SOLUTION_FILENAME
 from cli.metadata import get_metadata
-from cli.constants import SOLUTION_FILENAME, OLD_PART1_FILENAME, OLD_PART2_FILENAME
 
 # Get project root (parent of cli/)
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -16,9 +17,7 @@ def write_table_row(first: str, second: str, third: str, f):
 def create_url(idx, day_meta, y):
     url = "https://adventofcode.com/"
     # day_meta is a Day object with .name and .emoji attributes
-    return "[{day}]({url}{year}/day/{index}) {emoji}".format(
-        day=day_meta.name, year=y, index=str(idx), emoji=day_meta.emoji, url=url
-    )
+    return f"[{day_meta.name}]({url}{y}/day/{idx!s}) {day_meta.emoji}"
 
 
 def get_files(day, y):
@@ -55,7 +54,8 @@ def get_tags(day_path) -> str:
 def is_stub(func) -> bool:
     """A part that only does `return None` or `pass` (docstrings/comments ignored)."""
     body = [
-        s for s in func.body
+        s
+        for s in func.body
         if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))
     ]
     if len(body) != 1:
@@ -126,12 +126,12 @@ def main(target_year=None):
 
             file_links = ""
             if len(files) == 1:
-                file_links = "[Part 1 & 2]({file})".format(file=files[0])
+                file_links = f"[Part 1 & 2]({files[0]})"
             if len(files) == 2:
                 for i, file in enumerate(files):
                     if i > 0:
                         file_links += " - "
-                    file_links += "[Part {p}]({file})".format(file=files[i], p=i + 1)
+                    file_links += f"[Part {i + 1}]({file})"
 
             day_path = year_path / day_str
             stars = count_stars(day_path, files)
@@ -156,8 +156,7 @@ def main(target_year=None):
         # Table
         f.write("|#|Problem ☃|Stars|Solution ❄|Tags|\n")
         f.write("|---|-------------|:---:|:-------------:|---|\n")
-        for row in rows:
-            f.write("|" + "|".join(row) + "|\n")
+        f.writelines("|" + "|".join(row) + "|\n" for row in rows)
 
         f.close()
         print(f"  Generated years/{year}/README.md")
@@ -200,7 +199,9 @@ def update_root_readme(years_dir):
     _, after = rest.split(YEARS_END, 1)
     table = "\n".join(rows)
     readme_path.write_text(
-        f"{before}{YEARS_START}\n{table}\n{YEARS_END}{after}", encoding="utf-8", newline="\n"
+        f"{before}{YEARS_START}\n{table}\n{YEARS_END}{after}",
+        encoding="utf-8",
+        newline="\n",
     )
     print("  Updated README.md years table")
 

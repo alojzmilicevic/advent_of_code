@@ -1,13 +1,15 @@
 """Base solution class for Advent of Code problems."""
 
 from __future__ import annotations
-from functools import cached_property
-from pathlib import Path
+
 import inspect
 import json
 import os
 import sys
 import traceback
+from functools import cached_property
+from pathlib import Path
+from typing import ClassVar
 
 INPUT = "input.txt"
 TEST_INPUT = "test.input.txt"
@@ -38,7 +40,7 @@ class Solution:
     #   tests = {1: 42, 2: 1337}                          # test.input.txt
     #   tests = {2: [1337, ("test.b.input.txt", 99)]}     # several examples
     # Keys are 1, 2 (part1/part2) or "run" (for a run() solution).
-    tests: dict = {}
+    tests: ClassVar[dict] = {}
 
     def __init__(
         self, input_file: str | None = None, test: bool = False, is_test: bool = False

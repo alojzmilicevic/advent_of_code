@@ -68,7 +68,14 @@ class Computer:
                 self.pc += 4
 
                 if debug:
-                    print("Adding", str(P1), "with", str(P2), "and storing the result in", str(store_address))
+                    print(
+                        "Adding",
+                        str(P1),
+                        "with",
+                        str(P2),
+                        "and storing the result in",
+                        str(store_address),
+                    )
                     affected_registers.append(P1)
                     affected_registers.append(P2)
                     affected_registers.append(store_address)
@@ -100,13 +107,13 @@ class Computer:
                 interrupted = True
 
             elif opcode == OP.JUMP_IF_TRUE:
-                if P1 is not 0:
+                if P1 != 0:
                     self.pc = P2
                 else:
                     self.pc += 3
 
             elif opcode == OP.JUMP_IF_FALSE:
-                if P1 is 0:
+                if P1 == 0:
                     self.pc = P2
                 else:
                     self.pc = self.pc + 3
@@ -137,7 +144,7 @@ class Computer:
 
             if debug and opcode != OP.PUT:
                 print("[", end="")
-                for i in range(0, len(self.program)):
+                for i in range(len(self.program)):
                     if i == self.pc:
                         print("-->[", end="")
 

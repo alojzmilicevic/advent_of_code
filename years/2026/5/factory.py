@@ -75,5 +75,3 @@ class Factory:
                 return value // 10
             case Operator.OCT:
                 return int(f"{value:o}")
-
-        

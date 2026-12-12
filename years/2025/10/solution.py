@@ -1,6 +1,7 @@
-from common.solution import Solution
-from common.parsing import extract_brackets, extract_parens, extract_braces
 from itertools import combinations
+
+from common.parsing import extract_braces, extract_brackets, extract_parens
+from common.solution import Solution
 
 
 class Day(Solution):
@@ -117,8 +118,8 @@ class Day(Solution):
 
     def part2(self):
         try:
-            from scipy.optimize import milp, LinearConstraint, Bounds
             import numpy as np
+            from scipy.optimize import Bounds, LinearConstraint, milp
         except ImportError:
             return 0
 

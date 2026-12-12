@@ -1,5 +1,6 @@
-from common.solution import Solution
 import hashlib
+
+from common.solution import Solution
 
 
 class Day(Solution):
@@ -19,8 +20,6 @@ class Day(Solution):
     def part1(self):
         return self.simulate("00000")
 
-        
-    
     def part2(self):
         return self.simulate("000000")
 

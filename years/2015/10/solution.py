@@ -1,5 +1,6 @@
-from common.solution import Solution
 import re
+
+from common.solution import Solution
 
 
 class Day(Solution):

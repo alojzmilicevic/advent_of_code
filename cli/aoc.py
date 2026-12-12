@@ -2,27 +2,26 @@
 """
 Advent of Code CLI Tool
 """
+
 import os
-import sys
-import argparse
 import subprocess
+import sys
 from pathlib import Path
 
 # Add project root to path so we can import modules
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from cli.create_next_day import main as create_next_day
-from cli.aoc_downloader import download_input, setup_session_cookie, get_session_cookie
-from cli.create_next_day import find_latest_year, find_next_day, create_day_folder
-from cli.readme_generator import main as generate_readme
+from cli.aoc_downloader import download_input, get_session_cookie, setup_session_cookie
 from cli.constants import (
-    SOLUTION_FILENAME,
-    OLD_PART1_FILENAME,
-    OLD_PART2_FILENAME,
     INPUT_FILENAME,
     INPUTS_DIR,
+    OLD_PART1_FILENAME,
+    SOLUTION_FILENAME,
 )
+from cli.create_next_day import create_day_folder, find_latest_year, find_next_day
+from cli.create_next_day import main as create_next_day
+from cli.readme_generator import main as generate_readme
 from common.solution import EXIT_NO_TESTS
 
 
@@ -157,7 +156,7 @@ def handle_download(args):
             year = int(extra_args[0])
             day = int(extra_args[1])
         except ValueError:
-            print(f"Error: Invalid year or day number")
+            print("Error: Invalid year or day number")
             sys.exit(1)
         print(f"Downloading input for year {year}, day {day}...")
 
@@ -178,7 +177,7 @@ def handle_download(args):
 
     # If day folder doesn't exist, create it with all template files
     if not day_path.exists():
-        print(f"Day folder doesn't exist, creating with templates...")
+        print("Day folder doesn't exist, creating with templates...")
         if create_day_folder(year, day, auto_download=True):
             print(f"âœ“ Successfully created day {day} for year {year}")
         else:
@@ -230,9 +229,9 @@ def run_all_days_for_year(year):
         print(f"Error: Year {year} directory not found")
         sys.exit(1)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Running all solutions for year {year}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     # Get all day directories (numeric folders)
     day_dirs = sorted(
@@ -274,9 +273,9 @@ def run_all_days_for_year(year):
         else:
             print(f"ERROR: Day {day} failed with return code {result.returncode}")
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Completed: {success_count}/{total_days} days ran successfully")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
 
 def find_script(year, day):
@@ -304,7 +303,9 @@ def test_all_days_for_year(year):
         print(f"Error: Year {year} directory not found")
         sys.exit(1)
 
-    days = sorted(int(d.name) for d in year_path.iterdir() if d.is_dir() and d.name.isdigit())
+    days = sorted(
+        int(d.name) for d in year_path.iterdir() if d.is_dir() and d.name.isdigit()
+    )
     passed, failed, untested = [], [], []
     for day in days:
         script_path = find_script(year, day)
@@ -318,13 +319,13 @@ def test_all_days_for_year(year):
         else:
             failed.append(day)
 
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"Tests for {year}: {len(passed)} passed, {len(failed)} failed")
     if failed:
         print(f"  Failed:   days {', '.join(map(str, failed))}")
     if untested:
         print(f"  No tests: days {', '.join(map(str, untested))}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
     sys.exit(1 if failed else 0)
 
 
@@ -408,7 +409,7 @@ def handle_run(args):
                 day = first
                 part = second
         except ValueError:
-            print(f"Error: Invalid arguments")
+            print("Error: Invalid arguments")
             sys.exit(1)
     elif len(extra_args) >= 3:
         # year, day, part
@@ -417,7 +418,7 @@ def handle_run(args):
             day = int(extra_args[1])
             part = int(extra_args[2])
         except ValueError:
-            print(f"Error: Invalid arguments")
+            print("Error: Invalid arguments")
             sys.exit(1)
 
     # Validate

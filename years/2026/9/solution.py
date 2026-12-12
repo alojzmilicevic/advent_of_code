@@ -1,6 +1,8 @@
 # tags:
-from common.solution import Solution
 from main_board import MainBoard
+
+from common.solution import Solution
+
 
 class Day(Solution):
     tests = {
@@ -14,11 +16,10 @@ class Day(Solution):
     def parse_input(self, raw):
         return [list(line) for line in raw.splitlines()]
 
-
     def part1(self):
         board = MainBoard(self.data)
         return board.get_print_time()
-    
+
     def part2(self):
         return None
 
