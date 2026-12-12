@@ -27,7 +27,7 @@ from common.solution import EXIT_NO_TESTS
 
 def use_utf8_output():
     """
-    Print âœ“, emoji etc. as UTF-8. On Windows, Python before 3.15 otherwise uses
+    Print ✓, emoji etc. as UTF-8. On Windows, Python before 3.15 otherwise uses
     the legacy code page when output is piped or redirected and crashes on them.
     Solutions run as child processes inherit this through PYTHONIOENCODING.
     """
@@ -179,9 +179,9 @@ def handle_download(args):
     if not day_path.exists():
         print("Day folder doesn't exist, creating with templates...")
         if create_day_folder(year, day, auto_download=True):
-            print(f"âœ“ Successfully created day {day} for year {year}")
+            print(f"✓ Successfully created day {day} for year {year}")
         else:
-            print("âœ— Failed to create day folder")
+            print("✗ Failed to create day folder")
             sys.exit(1)
     else:
         # Day exists, just download input if it doesn't exist or is empty
@@ -192,9 +192,9 @@ def handle_download(args):
             print("Skipping download to avoid overwriting.")
         else:
             if download_input(year, day, input_path):
-                print(f"âœ“ Successfully downloaded to {input_path}")
+                print(f"✓ Successfully downloaded to {input_path}")
             else:
-                print("âœ— Failed to download input")
+                print("✗ Failed to download input")
                 sys.exit(1)
 
 
@@ -377,7 +377,7 @@ def handle_run(args):
     # Parse arguments
     year = find_latest_year()
     day = None
-    part = 1
+    part = None  # None = both parts
 
     if len(extra_args) == 1:
         # Could be just day (-run 5) or just year (-run 2021)
@@ -425,7 +425,7 @@ def handle_run(args):
     if not 1 <= day <= 25:
         print(f"Error: Day must be between 1 and 25, got {day}")
         sys.exit(1)
-    if part not in [1, 2]:
+    if part not in (None, 1, 2):
         print(f"Error: Part must be 1 or 2, got {part}")
         sys.exit(1)
 
@@ -434,15 +434,25 @@ def handle_run(args):
 
     if not script_path.exists():
         # Fallback to old structure
-        script_path = project_root / "years" / str(year) / str(day) / f"part{part}.py"
+        script_path = (
+            project_root / "years" / str(year) / str(day) / f"part{part or 1}.py"
+        )
 
     if not script_path.exists():
         print(f"Error: File not found: {script_path}")
         sys.exit(1)
 
+    # Solution.solve() reads AOC_PART to run only that part
+    env = dict(os.environ)
+    env.pop("AOC_PART", None)
+    if part is not None:
+        env["AOC_PART"] = str(part)
+
     # Run the script from its directory so relative imports work
     sys.stdout.flush()  # keep our output ahead of the solution's when redirected
-    result = subprocess.run([sys.executable, script_path.name], cwd=script_path.parent)
+    result = subprocess.run(
+        [sys.executable, script_path.name], cwd=script_path.parent, env=env
+    )
     sys.exit(result.returncode)
 
 

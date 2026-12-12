@@ -6,6 +6,7 @@ import inspect
 import json
 import os
 import sys
+import time
 import traceback
 from functools import cached_property
 from pathlib import Path
@@ -167,11 +168,16 @@ class Solution:
                 cases.append((part, filename, expected))
         return cases
 
-    def run_tests(self, arrow: str = "→", verbose: bool = False) -> set:
+    def run_tests(
+        self, arrow: str = "→", verbose: bool = False, parts: tuple = (1, 2)
+    ) -> set:
         """Check self.tests, print one line per example and return the
-        parts that failed. verbose prints the full traceback of errors."""
+        parts that failed. verbose prints the full traceback of errors.
+        Only examples for `parts` (and "run") are checked."""
         failed = set()
         for part, filename, expected in self._test_cases():
+            if part != "run" and part not in parts:
+                continue
             label = "run" if part == "run" else f"part {part}"
             if filename != TEST_INPUT:
                 label += f" ({filename})"
@@ -211,25 +217,40 @@ class Solution:
             print()
             sys.exit(EXIT_TESTS_FAILED if failed else 0)
 
+        # aoc -run <day> <part>: only that part (run() solutions ignore it)
+        only = os.environ.get("AOC_PART")
+        parts = (int(only),) if only in ("1", "2") else (1, 2)
+
         # A part whose example fails is not run on the real input
-        failed = self.run_tests(arrow) if self.tests else set()
+        failed = self.run_tests(arrow, parts=parts) if self.tests else set()
 
         # Check if run() was overridden
         if type(self).run is not Solution.run:
             if "run" in failed:
                 print(f"   {arrow} skipped (test failed)")
             else:
-                print(f"   {arrow} {self.run()}")
+                answer, took = _timed(self.run)
+                print(f"   {arrow} {answer}  ({took})")
             print()
             return
 
         # Otherwise use part1/part2
-        for part in (1, 2):
+        for part in parts:
             if part in failed:
                 print(f"   Part {part} {arrow} skipped (test failed)")
                 continue
-            answer = getattr(self, PART_METHODS[part])()
+            answer, took = _timed(getattr(self, PART_METHODS[part]))
             if answer is not None:
-                print(f"   Part {part} {arrow} {answer}")
+                print(f"   Part {part} {arrow} {answer}  ({took})")
 
         print()
+
+
+def _timed(func) -> tuple:
+    """Call func and return (result, how long it took as text). The first
+    part also pays for reading and parsing the input."""
+    start = time.perf_counter()
+    result = func()
+    seconds = time.perf_counter() - start
+    took = f"{seconds * 1000:.0f} ms" if seconds < 1 else f"{seconds:.2f} s"
+    return result, took
