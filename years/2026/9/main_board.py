@@ -9,6 +9,17 @@ PRINT_TIME: Final = {
     "J": 13,
 }
 
+UP, DOWN, LEFT, RIGHT = (0, -1), (0, 1), (-1, 0), (1, 0)
+
+CONNECTS: Final = {
+    "|": {UP, DOWN},
+    "-": {LEFT, RIGHT},
+    "F": {DOWN, RIGHT},
+    "7": {DOWN, LEFT},
+    "L": {UP, RIGHT},
+    "J": {UP, LEFT},
+}
+
 
 class MainBoard:
     X_OFFSET: Final = 1000
@@ -17,6 +28,22 @@ class MainBoard:
         self.component_grid = data
         self.width = len(data[0])
         self.height = len(data)
+
+
+    def fits(self, trace, x, y):
+        match trace:
+            case "|":
+                pass
+            case "-":
+                pass
+            case "F":
+                pass
+            case "7":
+                pass
+            case "L":
+                pass
+            case "J":
+                pass
 
     def get_print_time(self):
         return sum(

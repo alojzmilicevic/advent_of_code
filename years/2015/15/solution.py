@@ -20,6 +20,7 @@ class Day(Solution):
     def part1(self):
         total = 0
         n = len(self.data)
+        print(self.combinations_sum_to(100, n))
 
         for combination in self.combinations_sum_to(100, n):
             cap = 0
