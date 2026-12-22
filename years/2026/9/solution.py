@@ -18,10 +18,15 @@ class Day(Solution):
 
     def part1(self):
         board = MainBoard(self.data)
+        board.solve()
+        
         return board.get_print_time()
 
     def part2(self):
-        return None
+        board = MainBoard(self.data)
+        board.solve(check_for_loops=True)
+
+        return board.get_print_time()
 
 
 Day().solve()
