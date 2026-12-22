@@ -1,3 +1,4 @@
+from enum import Enum, auto
 from typing import Final
 
 PRINT_TIME: Final = {
@@ -21,6 +22,12 @@ CONNECTS: Final = {
 }
 
 
+class Reason(Enum):
+    FULL = auto()
+    STUCK = auto()
+    IMPOSSIBLE = auto()
+
+
 class MainBoard:
     X_OFFSET: Final = 1000
 
@@ -28,19 +35,21 @@ class MainBoard:
         self.grid = data
         self.width = len(data[0])
         self.height = len(data)
-        self.real_cells = self.width * self.height - sum(row.count("#") for row in self.grid)
+        self.real_cells = self.width * self.height - self.count("#")
 
+    def at(self, x, y):
+        if 0 <= x < self.width and 0 <= y < self.height:
+            return self.grid[y][x]
+        return "#"
+
+    def copy(self):
+        return MainBoard([row[:] for row in self.grid])
+    
     def fits(self, trace, x, y):
         for dx, dy in (UP, DOWN, LEFT, RIGHT):
             connects = (dx, dy) in CONNECTS[trace]
             nx, ny = x + dx, y + dy
-
-            if nx < 0 or nx >= self.width or ny < 0 or ny >= self.height:
-                if connects:
-                    return False
-                continue
-
-            other = self.grid[ny][nx]
+            other = self.at(nx, ny)
             if other == "#":
                 if connects:
                     return False
@@ -55,28 +64,50 @@ class MainBoard:
 
         return True
 
-    def solve(self, check_for_loops = False):
-        while True:
-            changes_made = False
-            for y in range(self.height):
-                for x in range(self.width):
-                    cur = self.grid[y][x]
-                    if cur != ".":
-                        continue
+    def get_options(self, x, y, check_for_loops):
+        options = []
+        for s in CONNECTS:
+            if not self.fits(s, x, y):
+                continue
+            if check_for_loops and self.has_loop(s, x, y):
+                continue
+            options.append(s)
+        return options
 
-                    fits = 0
-                    shape = ""
-                    for s in CONNECTS:
-                        if self.fits(s, x, y) and not (check_for_loops and self.has_loop(s, x, y)):
-                            
-                            fits += 1
-                            shape = s
-                    if fits == 1:
-                        self.grid[y][x] = shape
-                        changes_made = True
-            if not changes_made:
-                break
+    def find_damaged_trace(self):
+        return next(
+            (x, y)
+            for y, row in enumerate(self.grid)
+            for x, cell in enumerate(row)
+            if cell == "."
+        )
+    
+    def neighbours(self, x, y):
+        return [(x + dx, y + dy) for dx, dy in (UP, DOWN, LEFT, RIGHT)]
 
+    def solve(self, check_for_loops=False, to_check=None):
+        if to_check is None:
+            to_check = [(x, y) for y in range(self.height) for x in range(self.width)]
+
+        while to_check:
+            x, y = to_check.pop()
+            if self.at(x, y) != ".":
+                continue
+
+            options = self.get_options(x, y, check_for_loops)
+            if not options:
+                return Reason.IMPOSSIBLE
+            if len(options) == 1:
+                self.grid[y][x] = options[0]
+                to_check.extend(self.neighbours(x, y))
+
+        if self.count(".") == 0:
+            return Reason.FULL
+
+        return Reason.STUCK
+
+    def count(self, trace):
+        return sum(row.count(trace) for row in self.grid)
 
     def has_loop(self, s, x, y):
         (dx, dy), _ = CONNECTS[s]
@@ -89,8 +120,7 @@ class MainBoard:
                 return False
             dx, dy = (CONNECTS[cur] - {(-dx, -dy)}).pop()
             nx, ny = nx + dx, ny + dy
-            if cur != "#":
-                counter += 1
+            counter += 1
 
         return counter < self.real_cells
 
