@@ -1,13 +1,14 @@
 import re
 
-from common.grid import Grid
+from light_grid import LightGrid
+
 from common.solution import Solution
 from lib.point2d import Point2D
 
 
 class Day(Solution):
     def part1(self):
-        g = Grid(1000, 1000)
+        g = LightGrid(1000, 1000)
         for line in self.data:
             numbers = re.findall(r"\d+", line)
             a, b, c, d = map(int, numbers)
@@ -24,7 +25,7 @@ class Day(Solution):
         return g.sum()
 
     def part2(self):
-        g = Grid(1000, 1000)
+        g = LightGrid(1000, 1000)
         for line in self.data:
             numbers = re.findall(r"\d+", line)
             a, b, c, d = map(int, numbers)

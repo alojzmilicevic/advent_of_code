@@ -2,12 +2,11 @@ import sys
 from io import StringIO
 from typing import Any
 
+from common.grid_printer import print_colored_grid
 from lib.point2d import Point2D
 
-from .grid_printer import print_colored_grid
 
-
-class Grid:
+class LightGrid:
     def __init__(self, n: int, m: int) -> None:
         self.n: int = n
         self.m: int = m
