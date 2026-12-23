@@ -73,9 +73,11 @@ common/
   metadata.py        # day names and emoji in years/YYYY/metadata.json
 lib/                 # shared helpers
   graph.py           #   undirected graphs
+  grid.py            #   puzzle maps with find and bfs
   point2d.py         #   2D points with + - and rotation
   point3d.py         #   3D points
   union_find.py      #   union-find with a tree printer
+  util.py            #   UP, DOWN, LEFT, RIGHT
 cli/                 # the aoc command
   aoc.py             #   commands and argument parsing
   targets.py         #   "2024 5 2" -> year, day, part
